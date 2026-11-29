@@ -85,11 +85,12 @@ const SESSIONS = [
 ];
 
 const TOPICS = [
-  { id: "tutorial", title: "Free-body diagram tutorial", blurb: "Learn the steps on one example: isolate the object, add forces, and check your diagram.", tone: 4, href: "#/tutorial" },
+  { id: "tutorial", title: "Free-body diagrams", blurb: "The steps, the force table, then a guided practice.", tone: 4, href: "#/tutorial" },
   { id: "law1", title: "Newton’s First Law", blurb: "When forces balance, motion stays the same. Two forces at first, then harder cases.", tone: 1, href: "#/law/1" },
   { id: "law2", title: "Newton’s Second Law", blurb: "When the net force is not zero, use F = ma. Draw first, then calculate.", tone: 2, href: "#/law/2" },
   { id: "law3", title: "Newton’s Third Law", blurb: "Forces come in pairs on different objects. Stay focused on one object at a time.", tone: 3, href: "#/law/3" },
-  { id: "challenge", title: "Challenge", blurb: "Five mixed problems with a time limit. You decide which law fits each one.", tone: 5, href: "#/challenge" }
+  { id: "apps", title: "Applications of FBD", blurb: "Three real situations with their free-body diagrams.", tone: 4, href: "#/applications" },
+  { id: "challenge", title: "Challenge", blurb: "Five timed problems, 2 minutes each, on free-body diagrams from all three laws.", tone: 5, href: "#/challenge" }
 ];
 
 const ORCHARD = { id: "finale", title: "Newton’s orchard", blurb: "Unlocks when you finish the challenge—a short closing scene.", tone: "final", href: "#/final" };
@@ -129,7 +130,7 @@ const LAW_INTRO = {
   },
   3: {
     kicker: "Newton’s third law",
-    title: "Law of interaction",
+    title: "Law of action and reaction",
     lede: "Forces come in equal and opposite pairs on two different objects.",
     points: [
       "If A pushes B, B pushes A with the same size, opposite direction.",
@@ -140,29 +141,29 @@ const LAW_INTRO = {
   }
 };
 
-const LEVEL_LABEL = { easy: "Easy · two forces", moderate: "Moderate · three forces", hard: "Difficult · many forces" };
+const LEVEL_LABEL = { easy: "LEVEL 1", moderate: "LEVEL 2", hard: "LEVEL 3" };
 const DIFF_HINT = {
-  easy: "Five problems with two forces on each diagram.",
-  moderate: "Five problems with three forces on each diagram.",
-  hard: "Five problems with several forces on one object."
+  easy: "Forces only. Identify the arrows. No numbers or arrow lengths yet.",
+  moderate: "Complete the FBD. Arrow lengths must match the exact values.",
+  hard: "Complete the FBD. Correct forces and exact arrow lengths."
 };
-const TIME_LIMIT = { easy: 90, moderate: 120, hard: 180, challenge: 150 };
+const TIME_LIMIT = { challenge: 120 };
 
 const TUTORIAL_STEPS = [
   { title: "Isolate the object", body: "Choose one object and separate it from the ropes, surfaces, and other things around it." },
   { title: "Represent the object simply", body: "Draw that object as a dot, square, or box." },
   { title: "Identify all forces", body: "List every force on that object: weight down, normal force out of the surface, friction, tension, an applied push, or drag." },
   { title: "Draw force vectors as arrows", body: "Start each arrow at the center and point it the way the force acts. A longer arrow means a stronger force." },
-  { title: "Label the forces", body: "Use Fg or W, Fn or N, Ff, T, Fapp, and Fd." },
+  { title: "Label the forces", body: "Use W, Fₙ, Ff, T, Fₐₚₚ, and Fd." },
   { title: "Add coordinate axes", body: "Draw x and y so the directions are easy to name. On a ramp, x runs along the ramp." }
 ];
 
 const FORCE_GUIDE = [
-  ["Weight", "Fg or W", "Straight down"],
-  ["Normal", "Fn or N", "Straight out of the surface"],
+  ["Weight", "W", "Straight down"],
+  ["Normal", "Fₙ", "Straight out of the surface"],
   ["Friction", "Ff", "Along the surface, against the slide"],
   ["Tension", "T", "Along the rope, away from the object"],
-  ["Applied", "Fapp", "The push or pull in the problem"],
+  ["Applied", "Fₐₚₚ", "The push or pull in the problem"],
   ["Drag", "Fd", "Air pushing against the motion"]
 ];
 const TUTORIAL_TRAY_IDS = ["gravity", "normal", "applied", "friction", "tension"];
@@ -183,258 +184,66 @@ function fbdModel(situation, object, objects, forces, extra) {
 }
 
 const LAW1_PROBLEMS = {
-  easy: [
-    fbdModel("A 2 kg book rests on a table. Draw the free-body diagram of the book. Use g = 9.8 m/s².", "Book", ["Book", "Table"], [
-      { id: "gravity", dir: "down", mag: 20 },
-      { id: "normal", dir: "up", mag: 20 }
-    ], { eq: [["gravity", "normal"]], why: "At rest, net force is zero. Weight about 20 N down balances the 20 N normal force up." }),
-    fbdModel("A 5 kg box sits still on a horizontal floor. Draw the free-body diagram of the box. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 49 },
-      { id: "normal", dir: "up", mag: 49 }
-    ], { eq: [["gravity", "normal"]], why: "The box is at rest. Fg = 49 N down equals Fn = 49 N up." }),
-    fbdModel("An 80 N lamp hangs motionless from a vertical cable. Draw the free-body diagram of the lamp.", "Lamp", ["Lamp"], [
-      { id: "gravity", dir: "down", mag: 80 },
-      { id: "tension", dir: "up", mag: 80 }
-    ], { eq: [["gravity", "tension"]], hanging: true, why: "The lamp is at rest, so tension up equals its 80 N weight down." }),
-    fbdModel("A 6 kg puck glides in a straight line at constant speed on smooth, frictionless ice. Draw the free-body diagram of the puck. Use g = 9.8 m/s².", "Puck", ["Puck", "Floor"], [
-      { id: "gravity", dir: "down", mag: 59 },
-      { id: "normal", dir: "up", mag: 59 }
-    ], { eq: [["gravity", "normal"]], why: "Constant velocity means net force is zero. Only weight 59 N down and normal 59 N up act. Ice is frictionless, so no horizontal force." }),
-    fbdModel("A 100 N sign hangs at rest from a vertical rope. What is the tension in the rope? Draw the diagram first.", "Sign", ["Sign"], [
-      { id: "gravity", dir: "down", mag: 100 },
-      { id: "tension", dir: "up", mag: 100 }
-    ], { eq: [["gravity", "tension"]], hanging: true, why: "At rest, T = Fg = 100 N.", ask: { q: "What is the tension in the rope?", answer: 100, unit: "N", hint: "The sign weighs 100 N and is at rest, so the upward tension equals the downward weight.", explain: "At rest, ΣF = 0. Tension up = weight down, so T = 100 N.", why: "T = 100 N upward, equal to the weight." } })
-  ],
-  moderate: [
-    fbdModel("A 2 kg book rests on a table. A hand presses straight down on the book with 10 N. The book does not move. Use g = 9.8 m/s².", "Book", ["Book", "Table"], [
-      { id: "gravity", dir: "down", mag: 20 },
-      { id: "applied", dir: "down", mag: 10 },
-      { id: "normal", dir: "up", mag: 30 }
-    ], { why: "Three forces on the book: 20 N weight down, 10 N push down, 30 N normal up. Net force is still zero." }),
-    fbdModel("A 10 kg crate rests on a floor. A rope pulls straight up with 40 N. The crate does not lift off. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "tension", dir: "up", mag: 40 },
-      { id: "normal", dir: "up", mag: 58 }
-    ], { why: "Weight 98 N down. Tension 40 N up. The floor still pushes with Fn = 98 − 40 = 58 N up." }),
-    fbdModel("An 8 kg suitcase sits on the floor. A person lifts straight up with 30 N. The suitcase stays on the floor. Use g = 9.8 m/s².", "Bag", ["Bag", "Floor"], [
-      { id: "gravity", dir: "down", mag: 78 },
-      { id: "applied", dir: "up", mag: 30 },
-      { id: "normal", dir: "up", mag: 48 }
-    ], { why: "Fg = 78 N down, lift 30 N up, Fn = 48 N up. The suitcase is still at rest." }),
-    fbdModel("A 50 N lamp hangs from a cable. Someone pulls the lamp straight down with 20 N. The lamp stays at rest.", "Lamp", ["Lamp"], [
-      { id: "gravity", dir: "down", mag: 50 },
-      { id: "applied", dir: "down", mag: 20 },
-      { id: "tension", dir: "up", mag: 70 }
-    ], { hanging: true, why: "Weight 50 N down plus 20 N extra pull. Tension must be 70 N up so the lamp does not move.", ask: { q: "What is the tension in the cable?", answer: 70, unit: "N", hint: "Add the two downward forces. Tension balances that sum.", why: "T = 50 N + 20 N = 70 N." } }),
-    fbdModel("A 10 kg box is at rest on a 30° rough ramp. Friction holds it still. No rope is attached. Use g = 9.8 m/s².", "Box", ["Box", "Ramp"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", angle: 120, mag: 85 },
-      { id: "friction", angle: 30, mag: 49 }
-    ], { angle: 30, why: "Weight 98 N straight down. Normal ≈ 85 N out of the ramp. Friction ≈ 49 N up the ramp balances the down-ramp part of weight." })
-  ],
-  hard: [
-    fbdModel("A 10 kg box is pushed to the right with 40 N. It moves at constant velocity on a rough horizontal floor. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", dir: "up", mag: 98 },
-      { id: "applied", dir: "right", mag: 40 },
-      { id: "friction", dir: "left", mag: 40 }
-    ], { eq: [["gravity", "normal"], ["applied", "friction"]], why: "Constant velocity: net force is zero. Fg 98 N = Fn 98 N. The 40 N push equals 40 N friction.", ask: { q: "What is the frictional force?", answer: 40, unit: "N", hint: "Constant velocity means the horizontal forces cancel.", why: "Ff = 40 N to the left." } }),
-    fbdModel("A 15 kg crate is pulled to the right by a rope with 50 N tension. It slides at constant speed on a rough floor. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 147 },
-      { id: "normal", dir: "up", mag: 147 },
-      { id: "tension", dir: "right", mag: 50 },
-      { id: "friction", dir: "left", mag: 50 }
-    ], { eq: [["gravity", "normal"], ["tension", "friction"]], why: "Constant speed: T = 50 N right is balanced by 50 N friction left. Weight 147 N equals normal 147 N." }),
-    fbdModel("A 10 kg box rests on a frictionless 30° ramp. A rope parallel to the ramp holds it still. Use g = 9.8 m/s².", "Box", ["Box", "Ramp"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", angle: 120, mag: 85 },
-      { id: "tension", angle: 30, mag: 49 }
-    ], { angle: 30, why: "No friction. Weight 98 N down. Normal ≈ 85 N perpendicular to the ramp. Tension 49 N up the ramp = mg sin 30°." }),
-    fbdModel("A 20 kg crate is pulled up a rough 30° ramp at constant speed. The cable is parallel to the ramp with T = 124 N. Kinetic friction is 26 N. Use g = 9.8 m/s².", "Crate", ["Crate", "Ramp"], [
-      { id: "gravity", dir: "down", mag: 196 },
-      { id: "normal", angle: 120, mag: 170 },
-      { id: "tension", angle: 30, mag: 124 },
-      { id: "friction", angle: 210, mag: 26 }
-    ], { angle: 30, why: "Constant speed up the ramp. Weight 196 N down, normal ≈ 170 N, tension 124 N up the ramp, friction 26 N down the ramp." }),
-    fbdModel("A 20 kg crate is pulled up a rough 30° ramp at constant speed. Tension along the ramp is 134 N. Kinetic friction is 26 N. A 10 N headwind acts down the ramp. Use g = 9.8 m/s².", "Crate", ["Crate", "Ramp"], [
-      { id: "gravity", dir: "down", mag: 196 },
-      { id: "normal", angle: 120, mag: 170 },
-      { id: "tension", angle: 30, mag: 134 },
-      { id: "friction", angle: 210, mag: 26 },
-      { id: "drag", angle: 210, mag: 10 }
-    ], { angle: 30, why: "Five forces: weight 196 N down, normal ≈ 170 N, tension 134 N up the ramp, friction 26 N and drag 10 N down the ramp. Constant speed, so net force is zero.", ask: { q: "What is the net force on the crate?", answer: 0, unit: "N", hint: "Constant speed means acceleration is zero.", why: "Fnet = 0 N because velocity is constant." } })
-  ]
+  easy: [fbdModel("A sign with a weight of 120 N hangs motionless from a vertical rope. Identify the forces: tension and gravity. Arrows only, no numbers yet.", "Sign", ["Sign"], [
+    { id: "gravity", dir: "down" }, { id: "tension", dir: "up" }
+  ], { hanging: true, noNum: true, why: "At rest: tension up equals weight down. Net force is zero." })],
+  moderate: [fbdModel("A 10 kg box is pushed to the right with a force of 40 N. The box moves at a constant velocity across a horizontal floor. Determine the frictional force and the normal force. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
+    { id: "gravity", dir: "down", mag: 98 }, { id: "normal", dir: "up", mag: 98 },
+    { id: "applied", dir: "right", mag: 40 }, { id: "friction", dir: "left", mag: 40 }
+  ], { eq: [["gravity", "normal"], ["applied", "friction"]], why: "Constant velocity means net force is zero: Fₙ = W = 98 N and Ff = Fₐₚₚ = 40 N." })],
+  hard: [fbdModel("A 5 kg box rests on a smooth horizontal floor. A student pushes the box to the right with a force of 20 N. Draw the correct free-body diagram of the box. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
+    { id: "gravity", dir: "down", mag: 49 }, { id: "normal", dir: "up", mag: 49 }, { id: "applied", dir: "right", mag: 20 }
+  ], { eq: [["gravity", "normal"]], why: "Fₙ = W = 49 N. The floor is smooth, so there is no friction. The 20 N push is unbalanced." })]
 };
-
 const LAW2_PROBLEMS = {
-  easy: [
-    fbdModel("A 10 kg elevator cabin is pulled upward by a cable. Tension is 120 N. The cabin accelerates upward. Use g = 9.8 m/s².", "Cabin", ["Cabin"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "tension", dir: "up", mag: 120 }
-    ], { hanging: true, why: "Two forces: T = 120 N up and Fg = 98 N down. Net force is 22 N up, so it accelerates up.", ask: { q: "What is the acceleration of the cabin?", answer: 2.2, unit: "m/s²", hint: "a = Fnet / m. Fnet = 120 − 98.", why: "a = 22 / 10 = 2.2 m/s² upward." } }),
-    fbdModel("A person lifts a 5 kg suitcase straight up with 60 N. The suitcase leaves the floor and speeds up. Use g = 9.8 m/s².", "Bag", ["Bag"], [
-      { id: "gravity", dir: "down", mag: 49 },
-      { id: "applied", dir: "up", mag: 60 }
-    ], { air: true, why: "Only the lift and weight act once it is off the floor. Fapp = 60 N up, Fg = 49 N down." }),
-    fbdModel("A 4 kg object is falling. Air drag is 12 N upward. It is still speeding up. Use g = 9.8 m/s².", "Box", ["Box"], [
-      { id: "gravity", dir: "down", mag: 39 },
-      { id: "drag", dir: "up", mag: 12 }
-    ], { air: true, why: "Weight 39 N down is larger than 12 N drag up, so the net force is still down." }),
-    fbdModel("A 6 kg load hangs from a cable. Tension is 40 N. The load accelerates downward. Use g = 9.8 m/s².", "Load", ["Load"], [
-      { id: "gravity", dir: "down", mag: 59 },
-      { id: "tension", dir: "up", mag: 40 }
-    ], { hanging: true, why: "Fg = 59 N down, T = 40 N up. Net force is down, so it speeds up while falling.", ask: { q: "What is the magnitude of the net force?", answer: 19, unit: "N", hint: "Subtract the smaller vertical force from the larger one.", why: "Fnet = 59 − 40 = 19 N down." } }),
-    fbdModel("An 8 kg skydiver is falling. Drag is 20 N upward. Use g = 9.8 m/s².", "Diver", ["Diver"], [
-      { id: "gravity", dir: "down", mag: 78 },
-      { id: "drag", dir: "up", mag: 20 }
-    ], { air: true, why: "Weight 78 N down and drag 20 N up. Not yet terminal speed, so there is a downward net force." })
-  ],
-  moderate: [
-    fbdModel("A 10 kg crate sits on a smooth, frictionless floor. A rope pulls it to the right with 30 N. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", dir: "up", mag: 98 },
-      { id: "tension", dir: "right", mag: 30 }
-    ], { eq: [["gravity", "normal"]], why: "No friction. Only T = 30 N is horizontal, so that is the net force.", ask: { q: "What is the acceleration of the crate?", answer: 3, unit: "m/s²", hint: "a = Fnet / m. The net force is the 30 N tension.", why: "a = 30 / 10 = 3 m/s² to the right." } }),
-    fbdModel("A 5 kg box on ice is pushed to the right with 20 N. The ice is frictionless. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 49 },
-      { id: "normal", dir: "up", mag: 49 },
-      { id: "applied", dir: "right", mag: 20 }
-    ], { eq: [["gravity", "normal"]], why: "Three forces: 49 N down, 49 N up, 20 N right. Acceleration is to the right.", ask: { q: "What is the acceleration?", answer: 4, unit: "m/s²", hint: "a = 20 / 5.", why: "a = 20 / 5 = 4 m/s² to the right." } }),
-    fbdModel("An 8 kg wagon is pulled to the right with 40 N on a frictionless path. Use g = 9.8 m/s².", "Wagon", ["Wagon", "Floor"], [
-      { id: "gravity", dir: "down", mag: 78 },
-      { id: "normal", dir: "up", mag: 78 },
-      { id: "tension", dir: "right", mag: 40 }
-    ], { eq: [["gravity", "normal"]], why: "Weight and normal cancel. T = 40 N is the net force." }),
-    fbdModel("A 12 kg crate is pushed to the right with 36 N on a frictionless floor. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 118 },
-      { id: "normal", dir: "up", mag: 118 },
-      { id: "applied", dir: "right", mag: 36 }
-    ], { eq: [["gravity", "normal"]], why: "Fnet = 36 N right. Vertical forces cancel.", ask: { q: "What is the acceleration?", answer: 3, unit: "m/s²", hint: "a = 36 / 12.", why: "a = 36 / 12 = 3 m/s² to the right." } }),
-    fbdModel("A 20 kg sled is pulled to the right with 50 N on smooth ice. Use g = 9.8 m/s².", "Sled", ["Sled", "Floor"], [
-      { id: "gravity", dir: "down", mag: 196 },
-      { id: "normal", dir: "up", mag: 196 },
-      { id: "tension", dir: "right", mag: 50 }
-    ], { eq: [["gravity", "normal"]], why: "Three forces. Net force is 50 N right, so a = 50 / 20 = 2.5 m/s²." })
-  ],
-  hard: [
-    fbdModel("A worker pushes a 15 kg box to the right with 50 N on a rough floor. μk = 0.2. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 147 },
-      { id: "normal", dir: "up", mag: 147 },
-      { id: "applied", dir: "right", mag: 50 },
-      { id: "friction", dir: "left", mag: 29 }
-    ], { eq: [["gravity", "normal"]], why: "Fn = 147 N. Ff = 0.2 × 147 ≈ 29 N left. Fnet ≈ 21 N right.", ask: { q: "What is the acceleration? Round to 1 decimal place.", answer: 1.4, unit: "m/s²", hint: "Fnet = 50 − 29. Then divide by 15 kg.", why: "a = 21 / 15 = 1.4 m/s² to the right." } }),
-    fbdModel("A 10 kg crate is pulled right by a 60 N rope. Kinetic friction is 22 N left. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", dir: "up", mag: 98 },
-      { id: "tension", dir: "right", mag: 60 },
-      { id: "friction", dir: "left", mag: 22 }
-    ], { eq: [["gravity", "normal"]], why: "Fnet = 60 − 22 = 38 N right. a = 38 / 10 = 3.8 m/s²." }),
-    fbdModel("A 12 kg box is pushed to the right with 80 N. Kinetic friction is 20 N. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 118 },
-      { id: "normal", dir: "up", mag: 118 },
-      { id: "applied", dir: "right", mag: 80 },
-      { id: "friction", dir: "left", mag: 20 }
-    ], { eq: [["gravity", "normal"]], why: "Four forces. Fnet = 80 − 20 = 60 N right. a = 60 / 12 = 5 m/s².", ask: { q: "What is the acceleration?", answer: 5, unit: "m/s²", hint: "Fnet = 80 − 20.", why: "a = 60 / 12 = 5 m/s² to the right." } }),
-    fbdModel("A 20 kg crate is pulled up a rough 30° ramp. T = 150 N along the ramp. μk = 0.15. Use g = 9.8 m/s².", "Crate", ["Crate", "Ramp"], [
-      { id: "gravity", dir: "down", mag: 196 },
-      { id: "normal", angle: 120, mag: 170 },
-      { id: "tension", angle: 30, mag: 150 },
-      { id: "friction", angle: 210, mag: 25 }
-    ], { angle: 30, why: "Weight 196 N, normal ≈ 170 N, tension 150 N up the ramp, friction ≈ 25 N down the ramp." }),
-    fbdModel("A 20 kg crate is pulled up a rough 30° ramp. T = 150 N along the ramp. μk = 0.15. A 10 N headwind acts down the ramp. Use g = 9.8 m/s².", "Crate", ["Crate", "Ramp"], [
-      { id: "gravity", dir: "down", mag: 196 },
-      { id: "normal", angle: 120, mag: 170 },
-      { id: "tension", angle: 30, mag: 150 },
-      { id: "friction", angle: 210, mag: 25 },
-      { id: "drag", angle: 210, mag: 10 }
-    ], { angle: 30, why: "Five forces: weight, normal, tension up the ramp, friction and drag down the ramp." })
-  ]
+  easy: [fbdModel("A 10 kg wooden crate rests on a smooth, frictionless horizontal floor. A worker pulls the crate horizontally to the right using a rope with a tension of 30 N. Determine the forces acting on the object. Arrows only.", "Crate", ["Crate", "Floor"], [
+    { id: "gravity", dir: "down" }, { id: "normal", dir: "up" }, { id: "tension", dir: "right" }
+  ], { noNum: true, why: "Weight down, normal up, and tension along the rope to the right." })],
+  moderate: [fbdModel("A worker pushes a 15 kg storage box across a rough horizontal concrete floor by applying a constant horizontal pushing force of 50 N to the right. The coefficient of kinetic friction between the box and the rough floor is 0.2. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
+    { id: "gravity", dir: "down", mag: 147 }, { id: "normal", dir: "up", mag: 147 },
+    { id: "applied", dir: "right", mag: 50 }, { id: "friction", dir: "left", mag: 29.4 }
+  ], { eq: [["gravity", "normal"]], gt: [["applied", "friction"]], why: "Fₙ = mg = 147 N. Fk = μk·Fₙ = 0.2 × 147 = 29.4 N. Net force = 20.6 N right." })],
+  hard: [fbdModel("A 20 kg equipment crate is pulled up a rough inclined ramp that makes a 30° angle relative to the horizontal ground. A cable attached parallel to the ramp pulls the crate up the incline with a tension of 150 N. As the crate moves up the slope, it experiences kinetic friction (μk = 0.15) and a steady headwind creates an air drag of 10 N down the incline. Use g = 9.8 m/s².", "Crate", ["Crate", "Ramp"], [
+    { id: "gravity", dir: "down", mag: 196 }, { id: "normal", angle: 120, mag: 169.7 },
+    { id: "tension", angle: 30, mag: 150 }, { id: "friction", angle: 210, mag: 25.5 }, { id: "drag", angle: 210, mag: 10 }
+  ], { angle: 30, why: "Fₙ = mg cos 30° = 169.7 N. Fk = 0.15 × 169.7 = 25.5 N. Friction and drag point down the ramp." })]
 };
-
 const LAW3_PROBLEMS = {
-  easy: [
-    fbdModel("A book rests on a table. Weight and the normal force on the book are each 50 N. Draw only the forces on the book.", "Book", ["Book", "Table"], [
-      { id: "gravity", dir: "down", mag: 50 },
-      { id: "normal", dir: "up", mag: 50 }
-    ], { eq: [["gravity", "normal"]], why: "On the book: 50 N down (Earth on the book) and 50 N up (table on the book). Do not draw the book’s push on the table." }),
-    fbdModel("A 5 kg box is at rest on a floor. Draw only the forces on the box. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 49 },
-      { id: "normal", dir: "up", mag: 49 }
-    ], { eq: [["gravity", "normal"]], why: "Forces on the box: 49 N down and 49 N up. The box’s push on the floor belongs on the floor’s diagram." }),
-    fbdModel("An 8 kg crate sits still on a warehouse floor. Draw only the forces on the crate. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 78 },
-      { id: "normal", dir: "up", mag: 78 }
-    ], { eq: [["gravity", "normal"]], why: "78 N down and 78 N up act on the crate." }),
-    fbdModel("A 30 N laptop rests on a desk. Draw only the forces on the laptop.", "Laptop", ["Laptop", "Table"], [
-      { id: "gravity", dir: "down", mag: 30 },
-      { id: "normal", dir: "up", mag: 30 }
-    ], { eq: [["gravity", "normal"]], why: "Earth pulls the laptop down 30 N. The desk pushes the laptop up 30 N." }),
-    fbdModel("A 2 kg apple sits on a table. Draw only the forces on the apple. Use g = 9.8 m/s².", "Apple", ["Apple", "Table"], [
-      { id: "gravity", dir: "down", mag: 20 },
-      { id: "normal", dir: "up", mag: 20 }
-    ], { eq: [["gravity", "normal"]], why: "About 20 N down and 20 N up on the apple only." })
+  easy: [fbdModel("A 5 kg book is completely still on top of a flat table, without sliding left or right or falling through the surface. Even though it is not moving, forces are acting on it. Identify those forces. Arrows only.", "Book", ["Book", "Table"], [
+    { id: "gravity", dir: "down" }, { id: "normal", dir: "up" }
+  ], { noNum: true, why: "Earth pulls the book down and the table pushes it up. Net force is zero." })],
+  moderate: [fbdModel("A heavy 10 kg box is on a horizontal surface. A person pushes it to the right with 40 N. At the same time, the floor underneath pushes straight up on the box with a support force of 98 N.", "Box", ["Box", "Floor"], [
+    { id: "gravity", dir: "down", mag: 98 }, { id: "normal", dir: "up", mag: 98 }, { id: "applied", dir: "right", mag: 40 }
+  ], { eq: [["gravity", "normal"]], why: "Weight 98 N, normal 98 N, push 40 N. Draw only forces on the box. Its push on the person belongs on the person’s diagram." })],
+  hard: [fbdModel("A hiker on a mountain path pushes a 25 kg boulder to the right with a forward force of 250 N to clear the trail. Use g = 9.8 m/s².", "Boulder", ["Boulder", "Ground"], [
+    { id: "gravity", dir: "down", mag: 245 }, { id: "normal", dir: "up", mag: 245 },
+    { id: "applied", dir: "right", mag: 250 }, { id: "friction", dir: "left", mag: 250 }
+  ], { eq: [["gravity", "normal"], ["applied", "friction"]], why: "The boulder does not move, so friction equals the push (250 N) and Fₙ equals the weight (245 N)." })]
+};
+const LAW_EXAMPLES = {
+  1: [
+    fbdModel("A 2 kg book rests on a table.", "Book", ["Book"], [{ id: "gravity", dir: "down", mag: 20 }, { id: "normal", dir: "up", mag: 20 }], {}),
+    fbdModel("A 6 kg puck glides at constant speed on smooth ice.", "Puck", ["Puck"], [{ id: "gravity", dir: "down", mag: 59 }, { id: "normal", dir: "up", mag: 59 }], {})
   ],
-  moderate: [
-    fbdModel("A 10 kg box is on a horizontal surface. A person pushes it right with 40 N. The surface pushes up with 98 N. No friction is given. Draw forces on the box only.", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", dir: "up", mag: 98 },
-      { id: "applied", dir: "right", mag: 40 }
-    ], { eq: [["gravity", "normal"]], why: "On the box: weight 98 N, normal 98 N, and the 40 N push. Do not draw the box pushing the person." }),
-    fbdModel("A 6 kg sled on ice is pulled right with 24 N. Ice friction is not given. Draw forces on the sled. Use g = 9.8 m/s².", "Sled", ["Sled", "Floor"], [
-      { id: "gravity", dir: "down", mag: 59 },
-      { id: "normal", dir: "up", mag: 59 },
-      { id: "tension", dir: "right", mag: 24 }
-    ], { eq: [["gravity", "normal"]], why: "Three forces on the sled: 59 N down, 59 N up, 24 N tension right." }),
-    fbdModel("A 12 kg crate is pushed right with 36 N. The floor’s normal force is 118 N. Draw only the forces on the crate. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 118 },
-      { id: "normal", dir: "up", mag: 118 },
-      { id: "applied", dir: "right", mag: 36 }
-    ], { eq: [["gravity", "normal"]], why: "Draw Earth on the crate, floor on the crate, and person on the crate. Skip the crate’s forces on them." }),
-    fbdModel("A 4 kg cart is pulled right by a 18 N rope on a smooth floor. Draw forces on the cart. Use g = 9.8 m/s².", "Cart", ["Cart", "Floor"], [
-      { id: "gravity", dir: "down", mag: 39 },
-      { id: "normal", dir: "up", mag: 39 },
-      { id: "tension", dir: "right", mag: 18 }
-    ], { eq: [["gravity", "normal"]], why: "Fg 39 N, Fn 39 N, T 18 N. The cart’s pull on the rope is not on this diagram." }),
-    fbdModel("A 15 kg box is pushed right with 45 N. Normal force is 147 N. Draw only the forces on the box. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 147 },
-      { id: "normal", dir: "up", mag: 147 },
-      { id: "applied", dir: "right", mag: 45 }
-    ], { eq: [["gravity", "normal"]], why: "Three forces on the box. The equal-and-opposite push on the person is on a different object." })
+  2: [
+    fbdModel("A 10 kg crate on a frictionless floor is pulled right by a rope with tension 30 N.", "Crate", ["Crate"], [{ id: "gravity", dir: "down", mag: 98 }, { id: "normal", dir: "up", mag: 98 }, { id: "tension", dir: "right", mag: 30 }], {}),
+    fbdModel("A 12 kg box is pushed right with 80 N. Kinetic friction is 20 N.", "Box", ["Box"], [{ id: "gravity", dir: "down", mag: 118 }, { id: "normal", dir: "up", mag: 118 }, { id: "applied", dir: "right", mag: 80 }, { id: "friction", dir: "left", mag: 20 }], {})
   ],
-  hard: [
-    fbdModel("A 10 kg crate is pulled right by a 60 N rope on a rough floor. Kinetic friction is 22 N left. The floor pushes up with 98 N. Draw only the forces on the crate.", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", dir: "up", mag: 98 },
-      { id: "tension", dir: "right", mag: 60 },
-      { id: "friction", dir: "left", mag: 22 }
-    ], { eq: [["gravity", "normal"]], why: "Four forces on the crate: 98 N down, 98 N up, 60 N right, 22 N left." }),
-    fbdModel("A 8 kg box is pushed right with 50 N. Kinetic friction is 18 N. Draw only the forces on the box. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 78 },
-      { id: "normal", dir: "up", mag: 78 },
-      { id: "applied", dir: "right", mag: 50 },
-      { id: "friction", dir: "left", mag: 18 }
-    ], { eq: [["gravity", "normal"]], why: "On the box: weight, normal, push, and friction. Not the box’s push on the person." }),
-    fbdModel("A 12 kg crate is pulled right with 70 N. Friction is 25 N left. Draw forces on the crate only. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 118 },
-      { id: "normal", dir: "up", mag: 118 },
-      { id: "tension", dir: "right", mag: 70 },
-      { id: "friction", dir: "left", mag: 25 }
-    ], { eq: [["gravity", "normal"]], why: "Fg 118 N, Fn 118 N, T 70 N, Ff 25 N — all on the crate." }),
-    fbdModel("A 15 kg box is pushed right with 80 N on a rough floor. μk = 0.2. Draw only the forces on the box. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 147 },
-      { id: "normal", dir: "up", mag: 147 },
-      { id: "applied", dir: "right", mag: 80 },
-      { id: "friction", dir: "left", mag: 29 }
-    ], { eq: [["gravity", "normal"]], why: "Ff = 0.2 × 147 ≈ 29 N. Four forces on the box.", ask: { q: "What is the frictional force on the box?", answer: 29, unit: "N", hint: "Ff = μk Fn and Fn = mg.", why: "Ff ≈ 0.2 × 147 = 29 N left." } }),
-    fbdModel("A 10 kg crate is pulled right with 55 N. Friction is 15 N left. Drag is 5 N left. Draw only the forces on the crate. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", dir: "up", mag: 98 },
-      { id: "tension", dir: "right", mag: 55 },
-      { id: "friction", dir: "left", mag: 15 },
-      { id: "drag", dir: "left", mag: 5 }
-    ], { eq: [["gravity", "normal"]], why: "Five forces on this one object: weight, normal, tension, friction, and drag." })
+  3: [
+    fbdModel("A book rests on a table. Weight and normal force are each 50 N.", "Book", ["Book"], [{ id: "gravity", dir: "down", mag: 50 }, { id: "normal", dir: "up", mag: 50 }], {}),
+    fbdModel("An 8 kg box is pushed right with 50 N. Kinetic friction is 18 N.", "Box", ["Box"], [{ id: "gravity", dir: "down", mag: 78 }, { id: "normal", dir: "up", mag: 78 }, { id: "applied", dir: "right", mag: 50 }, { id: "friction", dir: "left", mag: 18 }], {})
   ]
 };
+const LAW_GIST = {
+  1: { law: "Law of Inertia: An object at rest stays at rest, and an object in motion keeps moving at a constant speed in a straight line, unless acted upon by an unbalanced external force.", how: "Objects push back against changes in their motion. When all forces balance out, the net force is zero, so the object won’t speed up or slow down. It stays still or keeps moving steadily in one direction.", sc: ["At rest: A phone lying flat on a desk stays still because gravity pulls it down and the desk pushes it up with the same strength.", "Moving at a steady speed (balanced forces): A skateboarder rolling along a flat, level sidewalk keeps the same speed and direction until friction or a foot slows them down.", "Everyday sudden stop (inertia): When a jeepney or bus suddenly stops, a standing passenger leans forward because their body wants to keep moving at the same speed."] },
+  2: { law: "Law of Acceleration: An object’s acceleration depends on the net force and its mass. Fnet = m · a", how: "The greater the force applied to an object, the greater its acceleration. The heavier the object, the more force is needed to accelerate it.", sc: ["A person pushes an empty shopping cart, causing it to accelerate. Pushing harder makes the cart accelerate faster.", "Pushing an empty cart is easier than pushing a cart filled with groceries, because the heavier cart needs more force for the same acceleration.", "When a soccer player kicks a ball harder, the ball accelerates faster."] },
+  3: { law: "Law of Action and Reaction: every action has an equal and opposite reaction. Forces always act in pairs.", how: "Action-reaction forces happen at the same time, have equal magnitude and opposite direction, and act on two different objects.", sc: ["Walking on a trail or road: Your foot pushes backward against the ground, and the ground pushes your foot forward.", "Paddling a boat: Your paddle pushes water backward, and the water pushes the boat forward.", "Jumping upward: Your legs push downward on the ground, and the ground pushes upward on you."] }
+};
+const APP_EXAMPLES = [
+  { title: "Braking truck", text: "A 15-kg equipment box rests inside a delivery truck traveling at a constant velocity of 20 m/s along a straight, level highway. Suddenly, the driver applies the brakes, causing the truck to slow down. The box slides forward relative to the truck's floor. The coefficient of kinetic friction between the box and the floor is 0.30. Assume gravitational acceleration is 9.8 m/s².", models: [fbdModel("", "Box", ["Box"], [{ id: "gravity", dir: "down", mag: 147 }, { id: "normal", dir: "up", mag: 147 }, { id: "friction", dir: "left", mag: 44.1 }], {})], note: "The box slides forward relative to the truck, so kinetic friction points backward: Fk = 0.30 × 147 = 44.1 N." },
+  { title: "Pushing a container at an angle", text: "A 25-kg storage container is pushed across a rough horizontal warehouse floor. A worker applies a force of 150 N at an angle of 30° below the horizontal. The coefficient of kinetic friction between the container and the floor is 0.20. Assume the container moves horizontally and gravitational acceleration is 9.8 m/s².", models: [fbdModel("", "Container", ["Container"], [{ id: "gravity", dir: "down", mag: 245 }, { id: "normal", dir: "up", mag: 320 }, { id: "applied", angle: 330, mag: 150 }, { id: "friction", dir: "left", mag: 64 }], {})], note: "The push has a downward part, 150 sin 30° = 75 N, so Fₙ = 245 + 75 = 320 N and Fk = 0.20 × 320 = 64 N." },
+  { title: "Two skaters pushing apart", text: "Two students wearing roller skates stand facing each other on a smooth, horizontal surface. Student A has a mass of 60 kg, while Student B has a mass of 40 kg. When they push against each other, Student A exerts a horizontal force of 120 N on Student B. Assume friction is negligible and gravitational acceleration is 9.8 m/s².", models: [fbdModel("", "Student A", ["A"], [{ id: "gravity", dir: "down", mag: 588 }, { id: "normal", dir: "up", mag: 588 }, { id: "applied", dir: "left", mag: 120 }], {}), fbdModel("", "Student B", ["B"], [{ id: "gravity", dir: "down", mag: 392 }, { id: "normal", dir: "up", mag: 392 }, { id: "applied", dir: "right", mag: 120 }], {})], names: ["Student A", "Student B"], note: "Third law: B pushes A with 120 N too. Each diagram shows only the force on that student. a_A = 120/60 = 2 m/s², a_B = 120/40 = 3 m/s²." }
+];
 
 function getLawProblems(law, diff) {
   if (law === 1) return LAW1_PROBLEMS[diff];
@@ -444,49 +253,23 @@ function getLawProblems(law, diff) {
 }
 
 const CHALLENGE_POOL = [
-  {
-    key: "c1",
-    title: "Problem 1",
-    model: fbdModel("A 5 kg box is at rest on a horizontal table. Draw the free-body diagram. Use g = 9.8 m/s².", "Box", ["Box", "Table"], [
-      { id: "gravity", dir: "down", mag: 49 },
-      { id: "normal", dir: "up", mag: 49 }
-    ], { eq: [["gravity", "normal"]], why: "At rest: weight 49 N down equals normal 49 N up." })
-  },
-  {
-    key: "c2",
-    title: "Problem 2",
-    model: fbdModel("A 10 kg crate on a frictionless floor is pulled right with 30 N. Draw the diagram, then find the acceleration. Use g = 9.8 m/s².", "Crate", ["Crate", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", dir: "up", mag: 98 },
-      { id: "tension", dir: "right", mag: 30 }
-    ], { eq: [["gravity", "normal"]], why: "Vertical forces cancel. Fnet = 30 N right.", ask: { q: "What is the acceleration?", answer: 3, unit: "m/s²", hint: "a = Fnet / m.", why: "a = 30 / 10 = 3 m/s² to the right." } })
-  },
-  {
-    key: "c3",
-    title: "Problem 3",
-    model: fbdModel("A book rests on a table. Weight and the normal force on the book are each 50 N. Draw only the forces on the book.", "Book", ["Book", "Table"], [
-      { id: "gravity", dir: "down", mag: 50 },
-      { id: "normal", dir: "up", mag: 50 }
-    ], { eq: [["gravity", "normal"]], why: "Draw Earth on the book and the table on the book. Do not draw the book’s push on the table." })
-  },
-  {
-    key: "c4",
-    title: "Problem 4",
-    model: fbdModel("A 10 kg block slides down a frictionless 30° incline. Draw the diagram, then find the acceleration. Use g = 9.8 m/s².", "Block", ["Block", "Ramp"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", angle: 120, mag: 85 }
-    ], { angle: 30, why: "Weight 98 N down and normal ≈ 85 N. Then a = g sin 30°.", ask: { q: "What is the acceleration down the incline?", answer: 4.9, unit: "m/s²", hint: "a = g sin 30°.", why: "a = 9.8 × 0.5 = 4.9 m/s² down the incline." } })
-  },
-  {
-    key: "c5",
-    title: "Problem 5",
-    model: fbdModel("A 10 kg box is pushed right with 40 N and moves at constant velocity on a rough floor. Draw the diagram. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
-      { id: "gravity", dir: "down", mag: 98 },
-      { id: "normal", dir: "up", mag: 98 },
-      { id: "applied", dir: "right", mag: 40 },
-      { id: "friction", dir: "left", mag: 40 }
-    ], { eq: [["gravity", "normal"], ["applied", "friction"]], why: "Constant velocity: net force is zero. Friction equals the 40 N push.", ask: { q: "What is the net force?", answer: 0, unit: "N", hint: "Constant velocity means acceleration is zero.", why: "Fnet = 0 N." } })
-  }
+  { key: "c1", title: "Problem 1", diff: "Easy", model: fbdModel("A 2.5 kg ceramic pendant lamp hangs at rest. The upward tension of 24.5 N exactly balances the downward weight of 24.5 N, so the net force is 0 N. Draw its free-body diagram.", "Lamp", ["Lamp"], [
+    { id: "gravity", dir: "down", mag: 24.5 }, { id: "tension", dir: "up", mag: 24.5 }
+  ], { hanging: true, eq: [["gravity", "tension"]], why: "At rest: tension 24.5 N up equals weight 24.5 N down. Net force is 0 N." }) },
+  { key: "c2", title: "Problem 2", diff: "Hard", model: fbdModel("Block A (5 kg) rests on a rough flat floor and is pulled right by a steady sideway pull Fapp. Block B (10 kg) sits to the right of A on the same floor, connected by a light tight string. As the setup speeds up right, friction acts on each block. Draw the free-body diagram of Block A.", "Block A", ["Block A"], [
+    { id: "gravity", dir: "down" }, { id: "normal", dir: "up" }, { id: "applied", dir: "right" },
+    { id: "tension", dir: "left" }, { id: "friction", dir: "left" }
+  ], { noNum: true, gt: [["applied", "tension"], ["applied", "friction"]], why: "The whole setup accelerates right, so Fapp must be bigger than tension and friction on A." }) },
+  { key: "c3", title: "Problem 3", diff: "Hard", model: fbdModel("Same two-block setup. Now draw the free-body diagram of Block B (10 kg), the block dragged behind Block A by the string.", "Block B", ["Block B"], [
+    { id: "gravity", dir: "down" }, { id: "normal", dir: "up" }, { id: "tension", dir: "right" }, { id: "friction", dir: "left" }
+  ], { noNum: true, gt: [["tension", "friction"]], why: "The string pulls B forward and friction opposes. Tension is bigger than friction, so B accelerates too." }) },
+  { key: "c4", title: "Problem 4", diff: "Hard", model: fbdModel("A 15.0 kg wooden crate is pulled up a rough ramp inclined at θ = 25.0° above the horizontal by a rope angled at φ = 18.0° above the ramp surface. T = 135 N and μk = 0.220. Use g = 9.8 m/s².", "Crate", ["Crate", "Ramp"], [
+    { id: "gravity", dir: "down", mag: 147 }, { id: "normal", angle: 115, mag: 91.5 },
+    { id: "tension", angle: 43, mag: 135 }, { id: "friction", angle: 205, mag: 20.1 }
+  ], { angle: 25, snap: [43], why: "Rope angle above horizontal: 25° + 18° = 43°. Fₙ = mg cos 25° − T sin 18° = 91.5 N. Fk = 0.220 × 91.5 = 20.1 N." }) },
+  { key: "c5", title: "Problem 5", diff: "Hard", model: fbdModel("A 12-kg equipment box is placed inside a moving delivery truck traveling at a constant velocity of 25 m/s along a straight, level highway. Suddenly, the driver applies the brakes. The box slides forward relative to the truck until stopped by a barrier. Draw its free-body diagram while sliding. Use g = 9.8 m/s².", "Box", ["Box"], [
+    { id: "gravity", dir: "down", mag: 117.6 }, { id: "normal", dir: "up", mag: 117.6 }, { id: "friction", dir: "left" }
+  ], { eq: [["gravity", "normal"]], why: "Nothing pushes the box forward. Inertia carries it forward. Kinetic friction points backward, opposite the slide." }) }
 ];
 
 const sfx = (function () {
@@ -547,14 +330,48 @@ function feedbackWrong() { hapticWrong(); flashWrong(); sfx.bad(); }
 function feedbackRight() { sfx.ok(); }
 
 const FORCE = {
-  gravity: { label: "Weight", symbol: "Fg", color: "#6e4b3a", dir: "down" },
-  normal: { label: "Normal force", symbol: "Fn", color: "#0f6e6a", dir: "up" },
-  applied: { label: "Applied force", symbol: "Fapp", color: "#c05622", dir: "right" },
-  friction: { label: "Friction", symbol: "Ff", color: "#9d4034", dir: "left" },
-  tension: { label: "Tension", symbol: "T", color: "#31457a", dir: "up" },
-  drag: { label: "Drag", symbol: "Fd", color: "#3d6b8a", dir: "left" },
-  motion: { label: "Force of motion", symbol: "?", color: "#6c7570", dir: "right" }
+  gravity: { label: "Weight", base: "W", sub: "", symbol: "W", color: "#6e4b3a", dir: "down" },
+  normal: { label: "Normal force", base: "F", sub: "N", symbol: "Fₙ", color: "#0f6e6a", dir: "up" },
+  applied: { label: "Applied force", base: "F", sub: "app", symbol: "Fₐₚₚ", color: "#c05622", dir: "right" },
+  friction: { label: "Friction", base: "F", sub: "f", symbol: "Ff", color: "#9d4034", dir: "left" },
+  tension: { label: "Tension", base: "T", sub: "", symbol: "T", color: "#31457a", dir: "up" },
+  drag: { label: "Drag", base: "F", sub: "d", symbol: "Fd", color: "#3d6b8a", dir: "left" },
+  motion: { label: "Force of motion", base: "?", sub: "", symbol: "?", color: "#6c7570", dir: "right" }
 };
+
+function forceSymbolHtml(id) {
+  const f = FORCE[id];
+  if (!f.sub) return f.base;
+  return f.base + "<sub>" + f.sub + "</sub>";
+}
+
+function forceSymbolMarkup(id) {
+  const f = FORCE[id];
+  if (!f.sub) return f.base;
+  return f.base + '<tspan baseline-shift="sub" font-size="10">' + f.sub + "</tspan>";
+}
+
+function writeForceSymbol(textEl, id) {
+  while (textEl.firstChild) textEl.removeChild(textEl.firstChild);
+  const f = FORCE[id];
+  textEl.appendChild(document.createTextNode(f.base));
+  if (f.sub) {
+    textEl.appendChild(svgNode("tspan", { "baseline-shift": "sub", "font-size": "10" }, f.sub));
+  }
+}
+
+function writeForceArrowLabel(textEl, id, model, draft) {
+  while (textEl.firstChild) textEl.removeChild(textEl.firstChild);
+  const f = FORCE[id];
+  textEl.appendChild(document.createTextNode(f.base));
+  if (f.sub) {
+    // dy is more reliable than baseline-shift across browsers for arrow labels.
+    textEl.appendChild(svgNode("tspan", { dy: "5", "font-size": "11" }, f.sub));
+    textEl.appendChild(svgNode("tspan", { dy: "-5", "font-size": "19" }, ""));
+  }
+  if (model.noNum) return;
+  textEl.appendChild(document.createTextNode(" = " + formatForceN(forceNewton(draft, model, id), modelHasDecN(model)) + " N"));
+}
 
 const DIRS = [
   ["up", "↑", "Up"],
@@ -563,7 +380,7 @@ const DIRS = [
   ["right", "→", "Right"]
 ];
 
-const KEY = "physics-airea-progress-v3";
+const KEY = "physics-airea-progress-v4";
 const TIMER_STORE_KEY = "physics-airea-timer-v1";
 
 function blank() {
@@ -1209,7 +1026,7 @@ const FBD_VIEW = { w: 600, h: 340 };
 const FBD_LEN = { min: 36, max: 180, start: 90 };
 const MAG_BASE = 36;
 const MAG_SPAN = 140;
-const MAG_MAX_N = 220;
+const MAG_MAX_N = 270;
 
 function normDeg(d) {
   return ((d % 360) + 360) % 360;
@@ -1230,9 +1047,53 @@ function draftAngle(draft, id) {
   if (draft.angles && draft.angles[id] != null) return draft.angles[id];
   return angleOfDir(draft.dirs[id]);
 }
-function lenToNewton(len) {
+function lenToNewton(len, tenths) {
+  // Whole N by default; 0.1 N steps when the problem uses decimal answers.
   const t = Math.max(0, Math.min(1, (len - MAG_BASE) / MAG_SPAN));
-  return Math.round(t * t * MAG_MAX_N);
+  const raw = t * MAG_MAX_N;
+  if (tenths) return Math.round(raw * 10) / 10;
+  return Math.round(raw);
+}
+function newtonToLen(n) {
+  const t = Math.max(0, Math.min(1, Number(n) / MAG_MAX_N));
+  return MAG_BASE + t * MAG_SPAN;
+}
+function modelHasDecN(model) {
+  return (model && model.forces || []).some((f) => f.mag != null && Math.abs(Number(f.mag) - Math.round(Number(f.mag))) > 1e-9);
+}
+function formatForceN(n, forceDec) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return forceDec ? "0.0" : "0";
+  if (forceDec || Math.abs(v - Math.round(v)) >= 1e-9) {
+    return (Math.round(v * 10) / 10).toFixed(1);
+  }
+  return String(Math.round(v));
+}
+function forceNewton(draft, model, id) {
+  // Label always follows arrow length (tenths when the problem uses decimals).
+  // Exact target stick happens in snapLenValue on release — not here as a display cheat.
+  return lenToNewton(draft.lens[id] || 0, modelHasDecN(model));
+}
+function snapLenValue(len, model, forceId) {
+  const tenths = modelHasDecN(model);
+  let n = lenToNewton(len, tenths);
+  const targets = [];
+  (model.forces || []).forEach((f) => {
+    if (f.mag != null) targets.push(f.mag);
+  });
+  // Stick to the exact answer (including PDF decimals like 29.4) when close.
+  if (forceId) {
+    const spec = (model.forces || []).find((f) => f.id === forceId);
+    if (spec && spec.mag != null && Math.abs(n - spec.mag) <= 2) n = spec.mag;
+  } else {
+    let best = null;
+    targets.forEach((t) => {
+      const d = Math.abs(n - t);
+      if (d <= 2 && (best == null || d < Math.abs(n - best))) best = t;
+    });
+    if (best != null) n = best;
+  }
+  return newtonToLen(n);
 }
 function drawFbdAxes(guide, C, model) {
   const axisStroke = { stroke: "#1d4ed8", "stroke-width": 1.5, "stroke-dasharray": "4 4", opacity: 0.55 };
@@ -1256,10 +1117,12 @@ function drawFbdAxes(guide, C, model) {
   );
 }
 function magTolerance(expected) {
-  return Math.max(4, expected * 0.1);
+  const e = Math.abs(Number(expected) || 0);
+  if (Math.abs(e - Math.round(e)) > 0.05) return 0.15;
+  return Math.max(1, e * 0.05);
 }
 function snapDeg(deg, model) {
-  const base = model.angle == null ? [0, 90, 180, 270] : [0, 90, 180, 270, model.angle, model.angle + 90, model.angle + 180, model.angle + 270];
+  const base = model.angle == null ? [0, 90, 180, 270] : [0, 90, 180, 270, model.angle, model.angle + 90, model.angle + 180, model.angle + 270].concat(model.snap || []);
   let best = normDeg(base[0]);
   let bestDiff = 999;
   base.forEach((opt) => {
@@ -1325,7 +1188,7 @@ function arrowIsCorrect(model, draft, id) {
   const want = spec.angle != null ? spec.angle : angleOfDir(spec.dir);
   if (angDiff(draftAngle(draft, id), want) > 18) return false;
   if (spec.mag != null) {
-    const actual = lenToNewton(draft.lens[id] || 0);
+    const actual = forceNewton(draft, model, id);
     if (Math.abs(actual - spec.mag) > magTolerance(spec.mag)) return false;
   }
   return true;
@@ -1366,7 +1229,7 @@ function gradeFbd(model, draft) {
   model.forces.forEach((force) => {
     if (force.mag == null || !aimed(force.id)) return;
     const expected = force.mag;
-    const actual = lenToNewton(len(force.id));
+    const actual = forceNewton(draft, model, force.id);
     if (Math.abs(actual - expected) <= magTolerance(expected)) return;
     off.add(force.id);
     messages.push(FORCE[force.id].label + " is " + (actual > expected ? "too long" : "too short") + ". Drag the arrow until the number matches the problem.");
@@ -1375,25 +1238,43 @@ function gradeFbd(model, draft) {
 }
 
 function arrowLabelText(model, draft, id) {
-  return FORCE[id].symbol + "  " + lenToNewton(draft.lens[id] || FBD_LEN.start) + " N";
+  const f = FORCE[id];
+  const sym = f.base + (f.sub || "");
+  if (model.noNum) return sym;
+  return sym + " = " + formatForceN(forceNewton(draft, model, id), modelHasDecN(model)) + " N";
 }
 
 function arrowLabelPoint(ex, ey, vx, vy, view) {
-  const along = 24;
-  let lx = ex + vx * along;
-  let ly = ey + vy * along;
-  if (vy > 0) ly += 10;
-  else if (vy < 0) ly -= 8;
-  else ly += 6;
-  if (vx !== 0) lx += vx * 8;
+  // Keep labels clear of the arrowhead (was overlapping and looked like a broken tip).
+  let lx = ex + vx * 36;
+  let ly = ey + vy * 36;
+  let anchor = "middle";
+  if (Math.abs(vx) >= Math.abs(vy)) {
+    // Horizontal: sit above the tip, start/end so text grows away from the head.
+    ly = ey - 18;
+    if (vx > 0) {
+      lx = ex + 16;
+      anchor = "start";
+    } else {
+      lx = ex - 16;
+      anchor = "end";
+    }
+  } else if (vy < 0) {
+    ly = ey - 22;
+    anchor = "middle";
+  } else {
+    ly = ey + 28;
+    anchor = "middle";
+  }
 
-  const minX = view.x + 18;
-  const maxX = view.x + view.w - 18;
-  const minY = view.y + 20;
-  const maxY = view.y + view.h - 10;
+  const minX = view.x + 28;
+  const maxX = view.x + view.w - 28;
+  const minY = view.y + 22;
+  const maxY = view.y + view.h - 14;
   return {
     lx: Math.min(maxX, Math.max(minX, lx)),
-    ly: Math.min(maxY, Math.max(minY, ly))
+    ly: Math.min(maxY, Math.max(minY, ly)),
+    anchor: anchor
   };
 }
 
@@ -1501,11 +1382,145 @@ function buildFbdScene(layer, model) {
   return { parts: parts, center: { x: 300, y: model.object === "Book" ? 175 : 165 } };
 }
 
+function cartoonKind(model) {
+  const name = String(model.object || "").toLowerCase();
+  if (model.hanging && name.indexOf("lamp") >= 0) return "lamp";
+  if (model.hanging || name === "sign") return "sign";
+  if (name.indexOf("book") >= 0) return "book";
+  if (name.indexOf("boulder") >= 0) return "boulder";
+  if (name.indexOf("puck") >= 0) return "puck";
+  if (name.indexOf("crate") >= 0) return "crate";
+  if (name.indexOf("container") >= 0) return "container";
+  if (name.indexOf("block b") >= 0) return "blockB";
+  if (name.indexOf("block") >= 0) return "blockA";
+  if (name.indexOf("student") >= 0 || name === "a" || name === "b") return "skater";
+  if (name.indexOf("box") >= 0) return "box";
+  return "box";
+}
+
+function drawCartoonObject(parent, cx, cy, kind) {
+  const ink = "#1c2433";
+  const g = svgNode("g", { class: "fbd-cartoon", "aria-hidden": "true" });
+  parent.append(g);
+  if (kind === "sign") {
+    // Flat front-view hanging shop sign
+    g.append(
+      svgNode("line", { x1: cx - 20, y1: cy - 36, x2: cx - 20, y2: cy - 24, stroke: ink, "stroke-width": 2.5, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx + 20, y1: cy - 36, x2: cx + 20, y2: cy - 24, stroke: ink, "stroke-width": 2.5, "stroke-linecap": "round" }),
+      svgNode("rect", { x: cx - 44, y: cy - 24, width: 88, height: 50, rx: 6, fill: "#c05622", stroke: ink, "stroke-width": 3 }),
+      svgNode("rect", { x: cx - 36, y: cy - 16, width: 72, height: 34, rx: 3, fill: "#fff6e8", stroke: ink, "stroke-width": 2 }),
+      svgNode("line", { x1: cx - 24, y1: cy - 4, x2: cx + 24, y2: cy - 4, stroke: "#c05622", "stroke-width": 3, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx - 16, y1: cy + 6, x2: cx + 16, y2: cy + 6, stroke: "#c05622", "stroke-width": 3, "stroke-linecap": "round" })
+    );
+    return;
+  }
+  if (kind === "lamp") {
+    // Flat side-view pendant lamp
+    g.append(
+      svgNode("line", { x1: cx, y1: cy - 42, x2: cx, y2: cy - 20, stroke: ink, "stroke-width": 2.5, "stroke-linecap": "round" }),
+      svgNode("circle", { cx: cx, cy: cy - 20, r: 3.5, fill: "#1c2433" }),
+      svgNode("path", {
+        d: "M" + (cx - 30) + " " + (cy - 16) + " L" + (cx + 30) + " " + (cy - 16) + " L" + (cx + 18) + " " + (cy + 24) + " L" + (cx - 18) + " " + (cy + 24) + " Z",
+        fill: "#f0a202",
+        stroke: ink,
+        "stroke-width": 3,
+        "stroke-linejoin": "round"
+      }),
+      svgNode("circle", { cx: cx, cy: cy + 4, r: 7, fill: "#ffe8a3", stroke: ink, "stroke-width": 2 })
+    );
+    return;
+  }
+  if (kind === "book") {
+    // Flat side-view closed book
+    g.append(
+      svgNode("rect", { x: cx - 40, y: cy - 18, width: 80, height: 36, rx: 2, fill: "#9d4034", stroke: ink, "stroke-width": 3 }),
+      svgNode("rect", { x: cx - 40, y: cy - 18, width: 10, height: 36, fill: "#6e2c25" }),
+      svgNode("line", { x1: cx - 26, y1: cy - 6, x2: cx + 28, y2: cy - 6, stroke: "#fff6e8", "stroke-width": 2.5, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx - 26, y1: cy + 4, x2: cx + 18, y2: cy + 4, stroke: "#fff6e8", "stroke-width": 2.5, "stroke-linecap": "round" })
+    );
+    return;
+  }
+  if (kind === "boulder") {
+    // Flat rock silhouette
+    g.append(
+      svgNode("path", {
+        d: "M" + (cx - 38) + " " + (cy + 20) + " L" + (cx - 34) + " " + (cy - 6) + " L" + (cx - 14) + " " + (cy - 24) + " L" + (cx + 10) + " " + (cy - 28) + " L" + (cx + 32) + " " + (cy - 12) + " L" + (cx + 38) + " " + (cy + 20) + " Z",
+        fill: "#8b8680",
+        stroke: ink,
+        "stroke-width": 3,
+        "stroke-linejoin": "round"
+      }),
+      svgNode("line", { x1: cx - 10, y1: cy - 8, x2: cx + 8, y2: cy - 14, stroke: "#6f6a64", "stroke-width": 2, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx + 4, y1: cy + 2, x2: cx + 18, y2: cy - 2, stroke: "#6f6a64", "stroke-width": 2, "stroke-linecap": "round" })
+    );
+    return;
+  }
+  if (kind === "puck") {
+    // Flat top-view hockey puck (true circle, not stacked ellipses)
+    g.append(
+      svgNode("circle", { cx: cx, cy: cy, r: 28, fill: "#2b2d31", stroke: ink, "stroke-width": 3 }),
+      svgNode("circle", { cx: cx, cy: cy, r: 16, fill: "none", stroke: "#5a5e66", "stroke-width": 3 })
+    );
+    return;
+  }
+  if (kind === "crate") {
+    // Flat front-view wooden crate
+    g.append(
+      svgNode("rect", { x: cx - 40, y: cy - 28, width: 80, height: 56, rx: 2, fill: "#c9853a", stroke: ink, "stroke-width": 3 }),
+      svgNode("line", { x1: cx - 40, y1: cy - 10, x2: cx + 40, y2: cy - 10, stroke: ink, "stroke-width": 2.5 }),
+      svgNode("line", { x1: cx - 40, y1: cy + 8, x2: cx + 40, y2: cy + 8, stroke: ink, "stroke-width": 2.5 }),
+      svgNode("line", { x1: cx - 14, y1: cy - 28, x2: cx - 14, y2: cy + 28, stroke: ink, "stroke-width": 2.5 }),
+      svgNode("line", { x1: cx + 14, y1: cy - 28, x2: cx + 14, y2: cy + 28, stroke: ink, "stroke-width": 2.5 })
+    );
+    return;
+  }
+  if (kind === "container") {
+    // Flat front-view storage bin
+    g.append(
+      svgNode("rect", { x: cx - 42, y: cy - 26, width: 84, height: 52, rx: 4, fill: "#31457a", stroke: ink, "stroke-width": 3 }),
+      svgNode("rect", { x: cx - 34, y: cy - 16, width: 30, height: 14, rx: 2, fill: "#9eb7e0", stroke: ink, "stroke-width": 2 }),
+      svgNode("line", { x1: cx - 42, y1: cy + 8, x2: cx + 42, y2: cy + 8, stroke: ink, "stroke-width": 2.5 })
+    );
+    return;
+  }
+  if (kind === "blockA" || kind === "blockB") {
+    const fill = kind === "blockA" ? "#c05622" : "#0f6e6a";
+    g.append(
+      svgNode("rect", { x: cx - 32, y: cy - 28, width: 64, height: 56, rx: 4, fill: fill, stroke: ink, "stroke-width": 3 }),
+      svgNode("text", {
+        x: cx, y: cy + 7, "text-anchor": "middle", fill: "#fffdf8",
+        "font-size": "22", "font-weight": "800", "font-family": "Georgia, serif"
+      }, kind === "blockA" ? "A" : "B")
+    );
+    return;
+  }
+  if (kind === "skater") {
+    // Flat front-view stick figure on skates
+    g.append(
+      svgNode("circle", { cx: cx, cy: cy - 20, r: 9, fill: "#f2c4a0", stroke: ink, "stroke-width": 2.5 }),
+      svgNode("line", { x1: cx, y1: cy - 11, x2: cx, y2: cy + 12, stroke: ink, "stroke-width": 3.5, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx - 16, y1: cy - 2, x2: cx + 16, y2: cy - 2, stroke: ink, "stroke-width": 3.5, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx, y1: cy + 12, x2: cx - 12, y2: cy + 26, stroke: ink, "stroke-width": 3.5, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx, y1: cy + 12, x2: cx + 12, y2: cy + 26, stroke: ink, "stroke-width": 3.5, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx - 18, y1: cy + 28, x2: cx - 6, y2: cy + 28, stroke: "#c05622", "stroke-width": 4, "stroke-linecap": "round" }),
+      svgNode("line", { x1: cx + 6, y1: cy + 28, x2: cx + 18, y2: cy + 28, stroke: "#c05622", "stroke-width": 4, "stroke-linecap": "round" })
+    );
+    return;
+  }
+  // Flat front-view cardboard box (no isometric)
+  g.append(
+    svgNode("rect", { x: cx - 40, y: cy - 28, width: 80, height: 56, rx: 3, fill: "#e2c08a", stroke: ink, "stroke-width": 3 }),
+    svgNode("line", { x1: cx, y1: cy - 28, x2: cx, y2: cy + 28, stroke: ink, "stroke-width": 2 }),
+    svgNode("rect", { x: cx - 16, y: cy - 6, width: 32, height: 14, rx: 2, fill: "#fff6e8", stroke: ink, "stroke-width": 2 })
+  );
+}
+
 function buildSimpleScene(layer, model) {
+  const kind = cartoonKind(model);
   if (model.air) {
     const cx = 300;
     const cy = 156;
-    layer.append(svgNode("rect", { x: cx - 42, y: cy - 26, width: 84, height: 52, rx: 6, fill: "#ffffff", stroke: "#1c2433", "stroke-width": 3 }));
+    drawCartoonObject(layer, cx, cy, kind);
     return { parts: {}, center: { x: cx, y: cy } };
   }
   if (model.angle != null) {
@@ -1532,18 +1547,28 @@ function buildSimpleScene(layer, model) {
       svgNode("text", { class: "fbd-tag", x: x1 - 42, y: y0 - 10 }, model.angle + "°")
     );
     const g = svgNode("g", { transform: "rotate(" + (-model.angle) + " " + cx + " " + cy + ")" });
-    g.append(svgNode("rect", { x: cx - 36, y: cy - 22, width: 72, height: 40, rx: 6, fill: "#ffffff", stroke: "#1c2433", "stroke-width": 3 }));
+    drawCartoonObject(g, cx, cy, kind === "sign" || kind === "lamp" ? "crate" : kind);
     layer.append(g);
     return { parts: {}, center: { x: cx, y: cy } };
   }
   const cx = 300;
   const cy = model.hanging ? 178 : 156;
   if (model.hanging) {
-    layer.append(svgNode("line", { x1: cx, y1: 36, x2: cx, y2: cy - 28, stroke: "#1c2433", "stroke-width": 3 }));
+    const ropeEnd = kind === "lamp" ? cy - 42 : cy - 36;
+    layer.append(svgNode("line", {
+      x1: cx, y1: 28, x2: cx, y2: ropeEnd,
+      stroke: "#1c2433", "stroke-width": 3, "stroke-linecap": "round"
+    }));
+    if (kind === "sign") {
+      layer.append(svgNode("line", {
+        x1: cx - 20, y1: ropeEnd, x2: cx + 20, y2: ropeEnd,
+        stroke: "#1c2433", "stroke-width": 3, "stroke-linecap": "round"
+      }));
+    }
   } else {
     layer.append(svgNode("line", { x1: 80, y1: 228, x2: 520, y2: 228, stroke: "#1c2433", "stroke-width": 3 }));
   }
-  layer.append(svgNode("rect", { x: cx - 42, y: cy - 26, width: 84, height: 52, rx: 6, fill: "#ffffff", stroke: "#1c2433", "stroke-width": 3 }));
+  drawCartoonObject(layer, cx, cy, kind);
   return { parts: {}, center: { x: cx, y: cy } };
 }
 
@@ -1599,7 +1624,8 @@ function mountFbd(host, model, onProgress, opts) {
   const coach = el("div", { class: "fbd-coach", role: "status" }, coachStep, tip);
   const stage = el("div", { class: "stage fbd-stage" }, svg);
 
-  const stepNames = ["Isolate", "Add forces", "Aim & size", "Check"];
+  const skipSize = !!model.noNum && !(model.eq && model.eq.length) && !(model.gt && model.gt.length);
+  const stepNames = skipSize ? ["Isolate", "Add forces", "Check"] : ["Isolate", "Add forces", "Aim & size", "Check"];
   const steps = el("ol", { class: "fbd-steps" }, stepNames.map((name) => el("li", {}, el("span", {}, name))));
 
   const tray = el("div", { class: "fbd-tray" });
@@ -1608,10 +1634,12 @@ function mountFbd(host, model, onProgress, opts) {
     ? [...new Set(model.forces.map((f) => f.id))]
     : model.catalog.filter((id) => id !== "motion"));
   trayIds.forEach((id) => {
+    const sym = el("small");
+    sym.innerHTML = forceSymbolHtml(id);
     const chip = el("button", { class: "fbd-chip", type: "button", "aria-pressed": "false" },
       el("i", { class: "fbd-chip__glyph", "aria-hidden": "true" }),
       el("span", {}, FORCE[id].label),
-      el("small", {}, FORCE[id].symbol)
+      sym
     );
     chip.style.setProperty("--c", FORCE[id].color);
     wireChip(chip, id);
@@ -1644,9 +1672,13 @@ function mountFbd(host, model, onProgress, opts) {
 
   function isolated() { return draft.object === model.object; }
 
-  function resizeActive(amount) {
+  function resizeActive(deltaN) {
     if (!activeForce || solved) return;
-    draft.lens[activeForce] = Math.max(FBD_LEN.min, Math.min(FBD_LEN.max, draft.lens[activeForce] + amount));
+    const tenths = modelHasDecN(model);
+    const step = tenths ? (deltaN < 0 ? -0.1 : 0.1) * Math.max(1, Math.abs(deltaN)) : deltaN;
+    const cur = lenToNewton(draft.lens[activeForce] || FBD_LEN.start, tenths);
+    const next = Math.max(0, Math.min(MAG_MAX_N, Math.round((cur + step) * 10) / 10));
+    draft.lens[activeForce] = newtonToLen(next);
     touched = true;
     judgeArrow(activeForce);
     edited();
@@ -1660,12 +1692,16 @@ function mountFbd(host, model, onProgress, opts) {
     };
   }
 
-  function aimFrom(point) {
+  function aimFrom(point, forceId, sticky) {
     const dx = point.x - C.x;
     const dy = point.y - C.y;
     const raw = Math.atan2(-dy, dx) * 180 / Math.PI;
     const angle = snapDeg(raw, model);
-    const len = Math.max(FBD_LEN.min, Math.min(FBD_LEN.max, Math.hypot(dx, dy)));
+    const rawLen = Math.max(FBD_LEN.min, Math.min(FBD_LEN.max, Math.hypot(dx, dy)));
+    // Live drag: show real 0.1 N steps. Stick-to-target only when sticky (drop / release).
+    const len = sticky === false
+      ? newtonToLen(lenToNewton(rawLen, modelHasDecN(model)))
+      : snapLenValue(rawLen, model, forceId);
     return { dir: dirFromAngle(angle), angle: angle, len: len, near: Math.hypot(dx, dy) };
   }
 
@@ -1770,9 +1806,12 @@ function mountFbd(host, model, onProgress, opts) {
       return;
     }
     draft.forces.add(id);
-    draft.angles[id] = aim ? aim.angle : 0;
-    draft.dirs[id] = aim ? aim.dir : "right";
-    draft.lens[id] = aim ? aim.len : FBD_LEN.start;
+    const wantAngle = expectedAngle(id, model);
+    const fallbackAngle = wantAngle != null ? wantAngle : angleOfDir(FORCE[id].dir);
+    const spec = model.forces.find((f) => f.id === id);
+    draft.angles[id] = aim ? aim.angle : fallbackAngle;
+    draft.dirs[id] = aim ? aim.dir : dirFromAngle(fallbackAngle);
+    draft.lens[id] = aim ? aim.len : (spec && spec.mag != null ? newtonToLen(spec.mag) : FBD_LEN.start);
     activeForce = id;
     fresh = id;
     judgeArrow(id);
@@ -1795,7 +1834,7 @@ function mountFbd(host, model, onProgress, opts) {
     }
     const spec = model.forces.find((f) => f.id === id);
     if (spec && spec.mag != null) {
-      const actual = lenToNewton(draft.lens[id]);
+      const actual = forceNewton(draft, model, id);
       if (Math.abs(actual - spec.mag) > magTolerance(spec.mag)) {
         if (!wasOff) {
           shakeOnce.add(id);
@@ -1882,7 +1921,7 @@ function mountFbd(host, model, onProgress, opts) {
         if (opts.rejectExtra && !model.forces.some((f) => f.id === id)) rejectForce(id, chip, origin);
         return;
       }
-      const aim = aimFrom(toSvg(event));
+      const aim = aimFrom(toSvg(event), id);
       if (aim.near < 30) {
         aim.angle = 0;
         aim.dir = "right";
@@ -1898,8 +1937,9 @@ function mountFbd(host, model, onProgress, opts) {
   svg.addEventListener("pointermove", (event) => {
     if (!drag || solved) return;
     event.preventDefault();
-    const aim = aimFrom(toSvg(event));
-    if (aim.angle === draft.angles[drag] && Math.abs(aim.len - draft.lens[drag]) < 2) return;
+    const aim = aimFrom(toSvg(event), drag, false);
+    const minDelta = modelHasDecN(model) ? 0.04 : 0.5;
+    if (aim.angle === draft.angles[drag] && Math.abs(aim.len - draft.lens[drag]) < minDelta) return;
     dragMoved = true;
     draft.dirs[drag] = aim.dir;
     draft.angles[drag] = aim.angle;
@@ -1913,6 +1953,7 @@ function mountFbd(host, model, onProgress, opts) {
     svg.classList.remove("is-dragging");
     setFbdDragging(false);
     if (!dragMoved) return;
+    draft.lens[id] = snapLenValue(draft.lens[id], model, id);
     lastTap = { id: null, at: 0 };
     touched = true;
     judgeArrow(id);
@@ -1954,8 +1995,17 @@ function mountFbd(host, model, onProgress, opts) {
           ? normDeg({ right: model.angle, left: model.angle + 180, up: model.angle + 90, down: 270 }[turn])
           : angleOfDir(turn);
         draft.dirs[id] = dirFromAngle(draft.angles[id]);
-      } else if (event.key === "+" || event.key === "=") draft.lens[id] = Math.min(FBD_LEN.max, draft.lens[id] + 8);
-      else if (event.key === "-" || event.key === "_") draft.lens[id] = Math.max(FBD_LEN.min, draft.lens[id] - 8);
+      } else if (event.key === "+" || event.key === "=") {
+        const tenths = modelHasDecN(model);
+        const step = tenths ? 0.1 : 1;
+        const cur = forceNewton(draft, model, id);
+        draft.lens[id] = newtonToLen(Math.min(MAG_MAX_N, Math.round((cur + step) * 10) / 10));
+      } else if (event.key === "-" || event.key === "_") {
+        const tenths = modelHasDecN(model);
+        const step = tenths ? 0.1 : 1;
+        const cur = forceNewton(draft, model, id);
+        draft.lens[id] = newtonToLen(Math.max(0, Math.round((cur - step) * 10) / 10));
+      }
       else if (event.key === "Delete" || event.key === "Backspace") {
         event.preventDefault();
         removeForce(id);
@@ -1996,6 +2046,7 @@ function mountFbd(host, model, onProgress, opts) {
       ok: !solved && arrowIsCorrect(model, draft, id),
       lx: labelPt.lx,
       ly: labelPt.ly,
+      anchor: labelPt.anchor || "middle",
       label: arrowLabelText(model, draft, id)
     };
   }
@@ -2003,24 +2054,33 @@ function mountFbd(host, model, onProgress, opts) {
   function layoutArrow(id, parts, geom, live) {
     const x1 = geom.x1, y1 = geom.y1, ex = geom.ex, ey = geom.ey;
     const vx = geom.vx, vy = geom.vy, px = geom.px, py = geom.py, color = geom.color;
+    const headLen = 18;
+    const headHalf = 9;
     parts.hit.setAttribute("x1", x1);
     parts.hit.setAttribute("y1", y1);
     parts.hit.setAttribute("x2", ex);
     parts.hit.setAttribute("y2", ey);
     parts.shaft.setAttribute("x1", x1);
     parts.shaft.setAttribute("y1", y1);
-    parts.shaft.setAttribute("x2", ex - vx * 14);
-    parts.shaft.setAttribute("y2", ey - vy * 14);
+    parts.shaft.setAttribute("x2", ex - vx * (headLen - 2));
+    parts.shaft.setAttribute("y2", ey - vy * (headLen - 2));
     parts.shaft.setAttribute("stroke", color);
+    parts.shaft.setAttribute("stroke-linecap", "butt");
     parts.head.setAttribute("points",
-      ex + "," + ey + " " + (ex - vx * 20 + px * 10) + "," + (ey - vy * 20 + py * 10) + " " + (ex - vx * 20 - px * 10) + "," + (ey - vy * 20 - py * 10));
+      ex + "," + ey + " "
+      + (ex - vx * headLen + px * headHalf) + "," + (ey - vy * headLen + py * headHalf) + " "
+      + (ex - vx * headLen - px * headHalf) + "," + (ey - vy * headLen - py * headHalf));
     parts.head.setAttribute("fill", color);
-    parts.hitRect.setAttribute("x", geom.lx - 70);
+    parts.head.setAttribute("stroke", "none");
+    const hitW = model.noNum ? 56 : 120;
+    parts.hitRect.setAttribute("x", geom.anchor === "start" ? geom.lx - 4 : (geom.anchor === "end" ? geom.lx - hitW + 4 : geom.lx - hitW / 2));
     parts.hitRect.setAttribute("y", geom.ly - 16);
+    parts.hitRect.setAttribute("width", hitW);
     parts.text.setAttribute("x", geom.lx);
     parts.text.setAttribute("y", geom.ly);
+    parts.text.setAttribute("text-anchor", geom.anchor || "middle");
     parts.text.setAttribute("fill", color);
-    if (parts.text.textContent !== geom.label) parts.text.textContent = geom.label;
+    writeForceArrowLabel(parts.text, id, model, draft);
     parts.wrap.setAttribute("aria-label", FORCE[id].label + ", " + geom.label + ". Drag to aim and resize. Arrow keys aim, plus and minus resize, Delete removes.");
     if (live) return;
     const wrong = flagged.has(id);
@@ -2091,11 +2151,15 @@ function mountFbd(host, model, onProgress, opts) {
   function paintSteps() {
     const matched = forcesSetMatch();
     const complete = diagramComplete();
-    const done = [isolated(), matched, complete, solved];
+    const stepCount = stepNames.length;
+    const done = skipSize
+      ? [isolated(), matched, solved]
+      : [isolated(), matched, complete, solved];
     const current = done.indexOf(false);
+    const onIndex = current < 0 ? stepCount - 1 : current;
     [...steps.children].forEach((li, index) => {
-      li.classList.toggle("is-done", done[index]);
-      li.classList.toggle("is-on", index === (current < 0 ? 3 : current));
+      li.classList.toggle("is-done", !!done[index]);
+      li.classList.toggle("is-on", index === onIndex);
     });
     mount.classList.toggle("is-fbd-ready", complete && !solved);
     check.classList.toggle("is-ready", complete && !solved);
@@ -2108,9 +2172,11 @@ function mountFbd(host, model, onProgress, opts) {
     coach.classList.toggle("is-solved", solved);
     coach.classList.toggle("is-wrong", coachWrong);
     coach.classList.toggle("is-right", coachRight);
-    coachStep.textContent = solved ? "Correct" : (complete && !solved ? "Ready" : "Step " + ((current < 0 ? 3 : current) + 1) + " of 4");
+    coachStep.textContent = solved ? "Correct" : (complete && !solved ? "Ready" : "Step " + (onIndex + 1) + " of " + stepCount);
     if (solved) {
-      tip.textContent = "Diagram correct. Every force on the " + objectName + " is drawn, aimed, and sized.";
+      tip.textContent = skipSize
+        ? "Diagram correct. The forces on the " + objectName + " are identified."
+        : "Diagram correct. Every force on the " + objectName + " is drawn, aimed, and sized.";
     } else if (complete) {
       tip.textContent = "Every force looks correct. Tap Check diagram to finish.";
     } else if (note) {
@@ -2119,6 +2185,8 @@ function mountFbd(host, model, onProgress, opts) {
       tip.textContent = "Tap the " + objectName + " in the picture to isolate it.";
     } else if (!matched) {
       tip.textContent = "Drag each force that acts on the " + objectName + " from the tray onto the diagram.";
+    } else if (skipSize) {
+      tip.textContent = "Forces are on the diagram. Tap Check diagram when ready.";
     } else {
       tip.textContent = "Drag each arrow to aim and size it. Green arrows are correct. Red dashed arrows still need work.";
     }
@@ -2776,15 +2844,16 @@ function topicLocked(topic) {
   return (topic.id === "law1" && !law1Unlocked())
     || (topic.id === "law2" && !law2Unlocked())
     || (topic.id === "law3" && !law3Unlocked())
-    || (topic.id === "challenge" && !challengeUnlocked())
+    || (topic.id === "challenge" && !challengeUnlocked()) || (topic.id === "apps" && !challengeUnlocked())
     || (topic.id === "finale" && !courseComplete());
 }
 
 function topicLockMessage(topic) {
   if (topic.id === "law1") return MSG_TUTORIAL_FIRST;
-  if (topic.id === "law2") return "Finish Difficult of Newton’s First Law first.";
-  if (topic.id === "law3") return "Finish Difficult of Newton’s Second Law first.";
-  if (topic.id === "challenge") return "Finish Difficult of Newton’s Third Law first.";
+  if (topic.id === "law2") return "Finish Level 3 of Newton’s First Law first.";
+  if (topic.id === "law3") return "Finish Level 3 of Newton’s Second Law first.";
+  if (topic.id === "apps") return "Finish Level 3 of Newton’s Third Law first.";
+  if (topic.id === "challenge") return "Finish Level 3 of Newton’s Third Law first.";
   if (topic.id === "finale") return "Finish the challenge first. Then Newton’s orchard opens.";
   return "Finish the previous lesson first.";
 }
@@ -2797,6 +2866,11 @@ function topicStatus(topic) {
     const done = lawSolvedCount(lawId);
     if (done >= lawProblemCount(lawId)) return "Done";
     if (done > 0) return "Continue";
+    return "Start";
+  }
+  if (topic.id === "apps") {
+    // Read-only lesson: done once opened, or once the challenge is finished.
+    if (store.flag("apps.seen") || challengeAllDone()) return "Done";
     return "Start";
   }
   if (topic.id === "challenge") {
@@ -2835,7 +2909,7 @@ function revealResult(node) {
 }
 
 function levelShortName(diff) {
-  return { easy: "Easy", moderate: "Moderate", hard: "Difficult" }[diff] || "this level";
+  return { easy: "Level 1", moderate: "Level 2", hard: "Level 3" }[diff] || "this level";
 }
 
 function appendFbdWin(card, message, actions, why) {
@@ -2855,9 +2929,9 @@ function playSuccessActions(law, diff, n) {
   if (n < set.length) {
     row.append(el("a", { class: "btn btn--hero", href: "#/play/" + law + "/" + diff + "/" + (n + 1) }, "Continue to problem " + (n + 1), el("span", { "aria-hidden": "true" }, "→")));
   } else if (diff === "easy") {
-    row.append(el("a", { class: "btn btn--hero", href: "#/play/" + law + "/moderate/1" }, "Start Moderate", el("span", { "aria-hidden": "true" }, "→")));
+    row.append(el("a", { class: "btn btn--hero", href: "#/play/" + law + "/moderate/1" }, "Start Level 2", el("span", { "aria-hidden": "true" }, "→")));
   } else if (diff === "moderate") {
-    row.append(el("a", { class: "btn btn--hero", href: "#/play/" + law + "/hard/1" }, "Start Difficult", el("span", { "aria-hidden": "true" }, "→")));
+    row.append(el("a", { class: "btn btn--hero", href: "#/play/" + law + "/hard/1" }, "Start Level 3", el("span", { "aria-hidden": "true" }, "→")));
   } else if (law < 3) {
     row.append(el("a", { class: "btn btn--hero", href: "#/law/" + (law + 1) }, "Go to the next lesson", el("span", { "aria-hidden": "true" }, "→")));
   } else {
@@ -2984,6 +3058,7 @@ function mountFbdTutorial(host) {
 
 function viewTutorial() {
   const wrap = el("div", { class: "wrap tutorial-wrap" });
+  wrap.append(fbdPrimer());
   mountFbdTutorial(wrap);
   return wrap;
 }
@@ -2992,7 +3067,7 @@ function viewLearn() {
   return el("div", { class: "wrap" },
     el("p", { class: "kicker" }, "Course"),
     el("h1", {}, "All lessons"),
-    el("p", { class: "lede" }, "Work through the tutorial, then each of Newton’s laws at easy, moderate, and difficult levels. A timer keeps track while you practice."),
+    el("p", { class: "lede" }, "Work through the free-body diagram lesson, then each of Newton’s three laws at three levels. Practice has no timer; the challenge does."),
     el("div", { class: "topic-grid" }, TOPICS.map(topicCard))
   );
 }
@@ -3002,11 +3077,11 @@ function lawLockedView(id) {
   let href = "#/tutorial";
   let label = "Go to tutorial";
   if (id === 2) {
-    message = "Finish Difficult of Newton’s First Law first.";
+    message = "Finish Level 3 of Newton’s First Law first.";
     href = "#/law/1";
     label = "Newton’s First Law";
   } else if (id === 3) {
-    message = "Finish Difficult of Newton’s Second Law first.";
+    message = "Finish Level 3 of Newton’s Second Law first.";
     href = "#/law/2";
     label = "Newton’s Second Law";
   }
@@ -3028,21 +3103,21 @@ function levelUpCopy(law, diff) {
   const lawLabel = intro ? intro.kicker : "This lesson";
   if (diff === "easy") {
     return {
-      badge: "Easy cleared",
-      title: "Nice work—you finished Easy!",
-      lede: "You solved all five " + lawLabel + " problems with two forces.",
-      teaser: "Moderate is unlocked. Each diagram now has three forces.",
-      primary: { label: "Level up to Moderate", href: "#/play/" + law + "/moderate/1" },
-      secondary: { label: "Review Easy", href: "#/law/" + law }
+      badge: "Level 1 cleared",
+      title: "Nice work—you finished Level 1!",
+      lede: "You identified the forces for " + lawLabel + ".",
+      teaser: "Level 2 is unlocked. Now the arrow lengths matter.",
+      primary: { label: "Go to Level 2", href: "#/play/" + law + "/moderate/1" },
+      secondary: { label: "Review Level 1", href: "#/law/" + law }
     };
   }
   if (diff === "moderate") {
     return {
-      badge: "Moderate cleared",
+      badge: "Level 2 cleared",
       title: "You leveled up again!",
-      lede: "Three-force diagrams are done for " + lawLabel + ".",
-      teaser: "Difficult is waiting—more forces, tougher setups, same skills.",
-      primary: { label: "Level up to Difficult", href: "#/play/" + law + "/hard/1" },
+      lede: "Exact-length diagrams are done for " + lawLabel + ".",
+      teaser: "Level 3 is waiting: a fuller setup, same skills.",
+      primary: { label: "Go to Level 3", href: "#/play/" + law + "/hard/1" },
       secondary: { label: "See all levels", href: "#/law/" + law }
     };
   }
@@ -3051,7 +3126,7 @@ function levelUpCopy(law, diff) {
     return {
       badge: "Law complete",
       title: "You finished " + lawLabel + "!",
-      lede: "Easy, Moderate, and Difficult are all checked off.",
+      lede: "All three levels are checked off.",
       teaser: next ? "When you’re ready, open " + next.kicker + "." : "",
       primary: { label: "Start " + (next ? next.title : "next law"), href: "#/law/" + (law + 1) },
       secondary: { label: "Review this law", href: "#/law/" + law }
@@ -3119,6 +3194,120 @@ function viewTutorialLevelUp() {
   return page;
 }
 
+const PRIMER_STEPS = [
+  ["Draw the object", "Sketch the object in the problem as a simple shape, such as a box or circle."],
+  ["Isolate the object", "Separate it from its surroundings so you focus only on the forces acting on it."],
+  ["Identify the forces", "List every force acting on the object, and nothing else."],
+  ["Draw force arrows", "Weight points down. Normal is perpendicular to the surface. Tension pulls along the rope, away from the object. Friction opposes the motion or its tendency."],
+  ["Label the forces", "Name each arrow with its symbol. If the magnitude is known, write it beside the arrow."]
+];
+const FORCE_TABLE = [
+  ["Weight or gravity", "W = mg", "Vertically downward toward Earth’s center"],
+  ["Normal force", "Fₙ", "Perpendicular to the contact surface"],
+  ["Friction", "Ff, fs, or fk", "Along the surface, opposing relative motion or its tendency"],
+  ["Tension", "T", "Along a taut string, rope, or cable, pulling away from the object"],
+  ["Applied force", "Fₐₚₚ", "In the stated direction of the push or pull"],
+  ["Spring force", "Fs = −kx", "Opposite the displacement from equilibrium"],
+  ["Drag or air resistance", "Fd", "Opposite the object’s velocity relative to the fluid"],
+  ["Buoyant force", "FB", "Upward through the center of buoyancy in a static fluid"],
+  ["Electric force", "FE = qE", "Along or opposite the electric field, depending on charge sign"]
+];
+
+function fbdPrimer() {
+  const table = el("table", { class: "tbl" }, el("thead", {}, el("tr", {}, el("th", {}, "Force"), el("th", {}, "Symbol"), el("th", {}, "Direction"))),
+    el("tbody", {}, FORCE_TABLE.map((r) => el("tr", {}, r.map((c) => el("td", {}, c))))));
+  return el("section", { class: "card" },
+    el("p", { class: "kicker" }, "Read first"),
+    el("h2", {}, "Steps in constructing a free-body diagram"),
+    el("ol", { class: "terms" }, PRIMER_STEPS.map((s, i) => el("li", {}, el("b", {}, (i + 1) + ". " + s[0]), el("span", { class: "terms__body" }, s[1])))),
+    el("h3", {}, "Forces"),
+    el("div", { class: "tbl-wrap" }, table)
+  );
+}
+
+function staticFbd(model, label) {
+  const cx = 180, cy = 120;
+  const len = (n) => 40 + Math.sqrt(Math.min(n || 60, 400) / 400) * 80;
+  const fig = document.createElementNS(SVG_NS, "svg");
+  fig.setAttribute("viewBox", "-20 -10 400 260");
+  fig.setAttribute("class", "static-fbd");
+  fig.setAttribute("aria-hidden", "true");
+  const kind = cartoonKind(Object.assign({}, model, { object: label || model.object }));
+  drawCartoonObject(fig, cx, cy, kind === "sign" || kind === "lamp" ? (model.hanging ? kind : "box") : kind);
+  model.forces.forEach((f) => {
+    const [ux, uy] = unitFromAngle(f.angle != null ? f.angle : angleOfDir(f.dir));
+    const L = len(f.mag), ex = cx + ux * L, ey = cy + uy * L, c = FORCE[f.id].color;
+    fig.append(
+      svgNode("line", { x1: cx, y1: cy, x2: ex - ux * 10, y2: ey - uy * 10, stroke: c, "stroke-width": 5, "stroke-linecap": "round" }),
+      svgNode("polygon", {
+        points: ex + "," + ey + " " + (ex - ux * 16 - uy * 8) + "," + (ey - uy * 16 + ux * 8) + " " + (ex - ux * 16 + uy * 8) + "," + (ey - uy * 16 - ux * 8),
+        fill: c
+      })
+    );
+    const labelEl = svgNode("text", {
+      x: ex + ux * 8,
+      y: ey + uy * 14 + 4,
+      "text-anchor": ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle",
+      "font-size": "13",
+      "font-weight": "700",
+      fill: c
+    });
+    const fr = FORCE[f.id];
+    labelEl.appendChild(document.createTextNode(fr.base));
+    if (fr.sub) labelEl.appendChild(svgNode("tspan", { "baseline-shift": "sub", "font-size": "10" }, fr.sub));
+    if (f.mag != null) labelEl.appendChild(document.createTextNode(" = " + formatForceN(f.mag) + " N"));
+    fig.append(labelEl);
+  });
+  return fig;
+}
+
+function lawGist(id) {
+  const g = LAW_GIST[id];
+  const wrap = el("div");
+  const lawCut = g.law.indexOf(":");
+  const lawTitle = lawCut >= 0 ? g.law.slice(0, lawCut + 1) : g.law;
+  const lawBody = lawCut >= 0 ? g.law.slice(lawCut + 1).trim() : "";
+  const lawP = el("p", {});
+  lawP.append(el("b", {}, lawTitle));
+  if (lawBody) lawP.append(document.createTextNode(" " + lawBody));
+  wrap.append(el("section", { class: "card" },
+    el("p", { class: "kicker" }, "In short"),
+    lawP, el("p", {}, el("b", {}, "How it works: "), g.how),
+    el("h3", {}, "Real-life scenarios"),
+    el("ul", { class: "law-explain__list" }, g.sc.map((t) => el("li", {}, t)))));
+  const ex = el("section", { class: "card" }, el("p", { class: "kicker" }, "FBD construction examples"), el("h2", {}, "See how it is built"));
+  const stack = el("div", { class: "examples-stack" });
+  LAW_EXAMPLES[id].forEach((m, i) => {
+    const forceLine = el("li", {});
+    forceLine.append(el("b", {}, "2. Forces"));
+    const forceText = el("span", { class: "terms__body" });
+    forceText.innerHTML = m.forces.map((f) => FORCE[f.id].label + " (" + forceSymbolHtml(f.id) + ")").join(", ") + ".";
+    forceLine.append(forceText);
+    stack.append(el("article", { class: "mini" },
+      el("strong", {}, "Example " + (i + 1)),
+      el("p", { class: "mini__lead" }, m.situation),
+      staticFbd(m, m.object),
+      el("ol", { class: "terms terms--spaced" },
+        el("li", {}, el("b", {}, "1. Isolate"), el("span", { class: "terms__body" }, "Only the " + m.object.toLowerCase() + ". The surroundings are removed.")),
+        forceLine,
+        el("li", {}, el("b", {}, "3. Arrows"), el("span", { class: "terms__body" }, "Each starts at the object and points the way the force acts. Longer means stronger.")))));
+  });
+  ex.append(stack);
+  wrap.append(ex);
+  return wrap;
+}
+
+function viewApplications() {
+  store.setFlag("apps.seen");
+  const wrap = el("div", { class: "wrap" }, el("p", { class: "kicker" }, "Applications"), el("h1", {}, "Applications of FBD in Newton’s law of motion"));
+  APP_EXAMPLES.forEach((a) => {
+    const figs = el("div", { class: "examples" }, a.models.map((m, i) => el("div", {}, a.names ? el("strong", {}, a.names[i]) : null, staticFbd(m))));
+    wrap.append(el("section", { class: "card" }, el("h2", {}, a.title), el("p", {}, a.text), figs, el("div", { class: "callout" }, el("p", {}, a.note))));
+  });
+  wrap.append(el("a", { class: "btn btn--hero", href: "#/challenge" }, "Go to the challenge", el("span", { "aria-hidden": "true" }, "→")));
+  return wrap;
+}
+
 function viewLaw(id) {
   if (id === 1 && !law1Unlocked()) return lawLockedView(1);
   if (id === 2 && !law2Unlocked()) return lawLockedView(2);
@@ -3135,43 +3324,43 @@ function viewLaw(id) {
       el("ul", { class: "law-explain__list" }, (intro.points || []).map((point) => el("li", {}, point)))
     )
   );
-  ["easy", "moderate", "hard"].forEach((diff) => {
+  wrap.append(lawGist(id));
+  const levelOrder = ["easy", "moderate", "hard"];
+  const appCard = el("section", { class: "card" },
+    el("p", { class: "kicker" }, "Application"),
+    el("h2", {}, "Now try it yourself"),
+    el("p", { class: "quiet" }, "Three levels. No timer here.")
+  );
+  const levelList = el("div", { class: "level-list", "aria-label": "Levels 1 to 3" });
+  levelOrder.forEach((diff, idx) => {
+    const levelNum = idx + 1;
     const locked = !diffUnlocked(id, diff);
     const set = getLawProblems(id, diff) || [];
     const solved = set.filter((_, i) => isProblemSolved(problemKey(id, diff, i + 1))).length;
-    const section = el("section", { class: "card" + (locked ? " is-locked-card" : "") },
-      el("h2", {}, LEVEL_LABEL[diff]),
-      el("p", {}, locked ? "Finish the previous level to open this one." : DIFF_HINT[diff] + " " + solved + " of " + set.length + " done.")
+    const done = set.length > 0 && solved === set.length;
+    const open = !locked && set.length > 0 && problemUnlocked(id, diff, 1);
+    const next = set.findIndex((_, i) => !isProblemSolved(problemKey(id, diff, i + 1))) + 1;
+    const startN = next > 0 ? next : 1;
+    const row = el("div", { class: "level-row" + (locked ? " is-locked" : "") + (done ? " is-done" : "") });
+    const badge = el("span", { class: "level-row__num" }, String(levelNum));
+    const copy = el("div", { class: "level-row__copy" },
+      el("strong", {}, LEVEL_LABEL[diff]),
+      el("p", {}, locked ? "Locked. Finish the previous level first." : DIFF_HINT[diff])
     );
-    const list = el("div", { class: "problem-dots", "aria-label": "Problems" });
-    set.forEach((_, i) => {
-      const n = i + 1;
-      const key = problemKey(id, diff, n);
-      const done = isProblemSolved(key);
-      const open = !locked && problemUnlocked(id, diff, n);
-      if (!open) {
-        const btn = el("button", { type: "button", "aria-label": "Problem " + n + " locked" }, String(n));
-        btn.addEventListener("click", () => showLockPopup(locked ? "Finish the previous level first." : "Finish the previous problem first.", true));
-        list.append(btn);
-        return;
-      }
-      list.append(el("a", {
-        href: "#/play/" + id + "/" + diff + "/" + n,
-        class: done ? "is-done" : "",
-        "aria-label": "Problem " + n + (done ? ", complete" : "")
-      }, String(n)));
-    });
-    section.append(list);
-    if (!locked) {
-      const next = set.findIndex((_, i) => !isProblemSolved(problemKey(id, diff, i + 1))) + 1;
-      const startN = next > 0 ? next : 1;
-      const row = el("div", { class: "btn-row" });
-      row.append(el("a", { class: "btn", href: "#/play/" + id + "/" + diff + "/" + startN }, solved === set.length ? "Review" : (solved ? "Continue" : "Start")));
-      if (solved === set.length) row.append(el("a", { class: "btn btn--ghost", href: levelUpHash(id, diff) }, "Level summary"));
-      section.append(row);
+    row.append(badge, copy);
+    if (open) {
+      const actions = el("div", { class: "level-row__actions" });
+      actions.append(el("a", {
+        class: "btn" + (done ? " btn--ghost" : ""),
+        href: "#/play/" + id + "/" + diff + "/" + startN
+      }, done ? "Review" : "Start"));
+      if (done) actions.append(el("a", { class: "btn btn--ghost", href: levelUpHash(id, diff) }, "Summary"));
+      row.append(actions);
     }
-    wrap.append(section);
+    levelList.append(row);
   });
+  appCard.append(levelList);
+  wrap.append(appCard);
   wrap.append(el("a", { class: "btn btn--ghost", href: "#/learn" }, "All lessons"));
   return wrap;
 }
@@ -3192,44 +3381,35 @@ function viewPlay(law, diff, n) {
   const key = problemKey(law, diff, n);
   const wrap = el("div", { class: "wrap play-fbd" });
   const head = el("div", { class: "play-head" });
+  const levelOrderPlay = ["easy", "moderate", "hard"];
+  const levelIdx = Math.max(0, levelOrderPlay.indexOf(diff));
   const title = el("div", { class: "play-head__copy" },
-    el("p", { class: "kicker" }, (LAW_INTRO[law] ? LAW_INTRO[law].kicker : "Lesson") + " · " + LEVEL_LABEL[diff]),
-    el("p", { class: "play-head__count" }, "Problem " + n + " of " + set.length)
+    el("p", { class: "kicker" }, LAW_INTRO[law] ? LAW_INTRO[law].title : "Lesson"),
+    el("h1", { class: "play-head__level" }, LEVEL_LABEL[diff]),
+    el("p", { class: "play-head__count" }, "Level " + (levelIdx + 1) + " of 3")
   );
   const tools = el("div", { class: "play-head__tools" });
-  const dots = el("div", { class: "problem-dots" });
-  set.forEach((_, i) => {
-    const num = i + 1;
-    const done = isProblemSolved(problemKey(law, diff, num));
-    const open = problemUnlocked(law, diff, num);
-    const cls = (num === n ? "is-on" : "") + (done ? " is-done" : "");
+  const dots = el("div", { class: "problem-dots", "aria-label": "Levels 1 to 3" });
+  levelOrderPlay.forEach((d, idx) => {
+    const num = idx + 1;
+    const dSet = getLawProblems(law, d) || [];
+    const done = dSet.length > 0 && dSet.every((_, i) => isProblemSolved(problemKey(law, d, i + 1)));
+    const open = diffUnlocked(law, d) && dSet.length > 0 && problemUnlocked(law, d, 1);
+    const cls = (d === diff ? "is-on" : "") + (done ? " is-done" : "");
     if (!open) {
       dots.append(el("button", { type: "button", class: cls, disabled: true }, String(num)));
       return;
     }
-    dots.append(el("a", { href: "#/play/" + law + "/" + diff + "/" + num, class: cls }, String(num)));
+    dots.append(el("a", { href: "#/play/" + law + "/" + d + "/1", class: cls }, String(num)));
   });
   tools.append(dots);
-  const timerId = "play." + key;
   const askKey = key + ".ask";
-  const timeLimit = TIME_LIMIT[diff] || 120;
-  function onPlayExpire() {
-    wrap.classList.add("is-timed-out");
-    feedbackWrong();
-    showTimeUpPopup(() => {
-      clearTimerStore(pageTimerId || timerId);
-      pageTimerId = null;
-      route();
-    });
-  }
-  if (!isProblemSolved(key)) startPageTimer(timerId, timeLimit, onPlayExpire);
   head.append(title, tools);
   const card = el("section", { class: "card play-fbd-card" });
   function win() {
     const wasTierComplete = tierComplete(law, diff);
     markProblemSolved(key);
     wrap.classList.add("is-play-solved");
-    stopPageTimer(true);
     refreshProgressUI();
     const justFinishedTier = n >= set.length && tierComplete(law, diff) && !wasTierComplete;
     if (justFinishedTier) {
@@ -3254,7 +3434,6 @@ function viewPlay(law, diff, n) {
         return;
       }
       if (model.ask) {
-        startPageTimer(timerId + ".ask", timeLimit, onPlayExpire, true);
         const askBox = el("div", { class: "fbd-ask" });
         card.append(askBox);
         mountNumber(askBox, fbdAskProblem(model, askKey), win);
@@ -3309,7 +3488,7 @@ function viewChallenge() {
   if (!challengeUnlocked()) {
     return el("div", { class: "wrap card" },
       el("h1", {}, "Locked"),
-      el("p", {}, "Finish Difficult of Newton’s Third Law before you open the challenge."),
+      el("p", {}, "Finish Level 3 of Newton’s Third Law before you open the challenge."),
       el("a", { class: "btn", href: "#/law/3" }, "Newton’s Third Law"));
   }
   if (challengeAllDone() && !store.data.challenge) {
@@ -3326,7 +3505,7 @@ function viewChallenge() {
     reviews.append(el("a", { class: "btn", href: "#/final" }, "Newton’s orchard"));
     return el("div", { class: "wrap card" },
       el("h1", {}, "Challenge complete"),
-      el("p", {}, "You finished all five mixed problems. You chose the right law for each one."),
+      el("p", {}, "You finished all five timed problems."),
       reviews
     );
   }
@@ -3335,7 +3514,7 @@ function viewChallenge() {
   const wrap = el("div", { class: "wrap play-fbd challenge-wrap" });
   const head = el("div", { class: "play-head" });
   const title = el("div", { class: "play-head__copy" },
-    el("p", { class: "kicker" }, "Challenge"),
+    el("p", { class: "kicker" }, "Challenge · " + item.diff + " · 2:00"),
     el("p", { class: "play-head__count" }, "Problem " + (cur + 1) + " of " + CHALLENGE_POOL.length)
   );
   const tools = el("div", { class: "play-head__tools" });
@@ -4188,22 +4367,23 @@ function lockMessage(info) {
     return "";
   }
   if (info.name === "law" && info.law === 1 && !law1Unlocked()) return MSG_TUTORIAL_FIRST;
-  if (info.name === "law" && info.law === 2 && !law2Unlocked()) return "Finish Difficult of Newton’s First Law first.";
-  if (info.name === "law" && info.law === 3 && !law3Unlocked()) return "Finish Difficult of Newton’s Second Law first.";
+  if (info.name === "law" && info.law === 2 && !law2Unlocked()) return "Finish Level 3 of Newton’s First Law first.";
+  if (info.name === "law" && info.law === 3 && !law3Unlocked()) return "Finish Level 3 of Newton’s Second Law first.";
   if (info.name === "play") {
     if (info.law === 1 && !law1Unlocked()) return MSG_TUTORIAL_FIRST;
-    if (info.law === 2 && !law2Unlocked()) return "Finish Difficult of Newton’s First Law first.";
-    if (info.law === 3 && !law3Unlocked()) return "Finish Difficult of Newton’s Second Law first.";
+    if (info.law === 2 && !law2Unlocked()) return "Finish Level 3 of Newton’s First Law first.";
+    if (info.law === 3 && !law3Unlocked()) return "Finish Level 3 of Newton’s Second Law first.";
     if (!diffUnlocked(info.law, info.diff)) return "That level is still locked. Finish the previous level first.";
     if (!problemUnlocked(info.law, info.diff, info.index)) return "Finish the previous problem first.";
   }
-  if (info.name === "challenge" && !challengeUnlocked()) return "Finish Difficult of Newton’s Third Law first.";
+  if (info.name === "challenge" && !challengeUnlocked()) return "Finish Level 3 of Newton’s Third Law first.";
+  if (info.name === "applications" && !challengeUnlocked()) return "Finish Level 3 of Newton’s Third Law first.";
   if (info.name === "final" && !courseComplete()) return "Finish the challenge first. Then Newton’s orchard opens.";
   if (info.name === "levelup") {
     if (info.kind === "tutorial") return tutorialDone() ? "" : MSG_TUTORIAL_FIRST;
     if (info.law === 1 && !law1Unlocked()) return MSG_TUTORIAL_FIRST;
-    if (info.law === 2 && !law2Unlocked()) return "Finish Difficult of Newton’s First Law first.";
-    if (info.law === 3 && !law3Unlocked()) return "Finish Difficult of Newton’s Second Law first.";
+    if (info.law === 2 && !law2Unlocked()) return "Finish Level 3 of Newton’s First Law first.";
+    if (info.law === 3 && !law3Unlocked()) return "Finish Level 3 of Newton’s Second Law first.";
     if (!tierComplete(info.law, info.diff)) return "Finish every problem in this level first.";
   }
   return "";
@@ -4264,6 +4444,7 @@ function currentRoute() {
   }
   if (parts[0] === "play") return { name: "play", law: Number(parts[1]) || 1, diff: parts[2] || "easy", index: Number(parts[3]) || 1 };
   if (parts[0] === "challenge") return { name: "challenge", item: Number(parts[1]) || 0 };
+  if (parts[0] === "applications") return { name: "applications" };
   if (parts[0] === "progress") return { name: "progress" };
   if (parts[0] === "final") return { name: "final" };
   return { name: "home" };
@@ -4300,7 +4481,7 @@ function paintChrome(route) {
   else document.title = titles[name] || APP_NAME;
   const crumb = document.getElementById("crumb");
   const lawCrumb = route.law && LAW_INTRO[route.law] ? LAW_INTRO[route.law].title : "Lesson";
-  const crumbs = { home: "Home", learn: "Lessons", tutorial: "Tutorial", law: lawCrumb, play: "Practice", challenge: "Challenge", progress: "Progress", final: "Orchard", levelup: "Level up" };
+  const crumbs = { home: "Home", learn: "Lessons", tutorial: "Tutorial", law: lawCrumb, play: "Practice", challenge: "Challenge", progress: "Progress", final: "Orchard", levelup: "Level up", applications: "Applications" };
   crumb.textContent = crumbs[name] || crumbs.home;
   paintSidebar(name);
   paintRail(route);
@@ -4396,6 +4577,7 @@ function sidebarTopicActive(topic) {
   if (topic.id === "law1") return (route.name === "law" || route.name === "play") && route.law === 1;
   if (topic.id === "law2") return (route.name === "law" || route.name === "play") && route.law === 2;
   if (topic.id === "law3") return (route.name === "law" || route.name === "play") && route.law === 3;
+  if (topic.id === "apps") return route.name === "applications";
   if (topic.id === "challenge") return route.name === "challenge";
   if (topic.id === "finale") return route.name === "final";
   return false;
@@ -4446,12 +4628,16 @@ function paintSidebar(name) {
     const locked = topicLocked(topic);
     const status = topicStatus(topic);
     const active = sidebarTopicActive(topic);
-    const now = active || (!!nextId && topic.id === nextId.id && status !== "Done");
+    const isComplete = status === "Done" || status === "Open";
+    const now = !isComplete && (active || (!!nextId && topic.id === nextId.id));
     const cls = ["side-step", "tone-" + topic.tone];
     if (locked) cls.push("is-locked");
-    else if (status === "Done") cls.push("is-done");
+    else if (isComplete) cls.push("is-done");
     if (now) cls.push("is-now");
-    const mark = status === "Done" ? "✓" : String(index + 1);
+    const mark = isComplete ? "✓" : String(index + 1);
+    const stateLabel = now
+      ? (status === "Continue" ? "Continue" : "Now")
+      : status;
     const node = el(locked ? "button" : "a", {
       href: locked ? null : topic.href,
       type: locked ? "button" : null,
@@ -4461,7 +4647,7 @@ function paintSidebar(name) {
       el("span", { class: "side-step__mark", "aria-hidden": "true" }, mark),
       el("span", { class: "side-step__body" },
         el("span", { class: "side-step__title" }, topic.title),
-        el("span", { class: "side-step__state" }, now && status !== "Done" ? (status === "Continue" ? "Continue" : "Now") : status)
+        el("span", { class: "side-step__state" }, stateLabel)
       )
     );
     if (locked) node.addEventListener("click", () => showLockPopup(topicLockMessage(topic), true));
@@ -4558,6 +4744,7 @@ function route() {
     law: () => viewLaw(info.law),
     play: () => viewPlay(info.law, info.diff, info.index),
     challenge: viewChallenge,
+    applications: viewApplications,
     progress: viewProgress,
     final: viewFinal,
     levelup: () => (info.kind === "tutorial" ? viewTutorialLevelUp() : viewLevelUp(info.law, info.diff)),

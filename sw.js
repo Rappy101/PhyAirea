@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE = "physics-airea-v61";
+const CACHE = "physics-airea-v68";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -18,11 +18,27 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  const isAppCode = /\.(?:js|css)$/i.test(url.pathname) || /\/app\.js$/i.test(url.pathname);
+  // Prefer network for JS/CSS so ADMIN and other edits show up after refresh.
+  if (isAppCode && url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.ok) {
+            caches.open(CACHE).then((cache) => cache.put(event.request, response.clone()));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fresh = fetch(event.request)
         .then((response) => {
-          if (response.ok && new URL(event.request.url).origin === self.location.origin) {
+          if (response.ok && url.origin === self.location.origin) {
             caches.open(CACHE).then((cache) => cache.put(event.request, response.clone()));
           }
           return response;
