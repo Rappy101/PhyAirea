@@ -196,9 +196,9 @@ const LAW1_PROBLEMS = {
   ], { eq: [["gravity", "normal"]], why: "Fₙ = W = 49 N. The floor is smooth, so there is no friction. The 20 N push is unbalanced." })]
 };
 const LAW2_PROBLEMS = {
-  easy: [fbdModel("A 10 kg wooden crate rests on a smooth, frictionless horizontal floor. A worker pulls the crate horizontally to the right using a rope with a tension of 30 N. Determine the forces acting on the object. Arrows only.", "Crate", ["Crate", "Floor"], [
-    { id: "gravity", dir: "down" }, { id: "normal", dir: "up" }, { id: "tension", dir: "right" }
-  ], { noNum: true, why: "Weight down, normal up, and tension along the rope to the right." })],
+  easy: [fbdModel("A 10 kg wooden crate rests on a smooth, frictionless horizontal floor. A worker pushes the crate horizontally to the right with an applied force of 30 N. Determine the forces acting on the object. Arrows only.", "Crate", ["Crate", "Floor"], [
+    { id: "gravity", dir: "down" }, { id: "normal", dir: "up" }, { id: "applied", dir: "right" }
+  ], { noNum: true, why: "Weight down, normal up, and applied force to the right." })],
   moderate: [fbdModel("A worker pushes a 15 kg storage box across a rough horizontal concrete floor by applying a constant horizontal pushing force of 50 N to the right. The coefficient of kinetic friction between the box and the rough floor is 0.2. Use g = 9.8 m/s².", "Box", ["Box", "Floor"], [
     { id: "gravity", dir: "down", mag: 147 }, { id: "normal", dir: "up", mag: 147 },
     { id: "applied", dir: "right", mag: 50 }, { id: "friction", dir: "left", mag: 29.4 }
@@ -1074,26 +1074,9 @@ function forceNewton(draft, model, id) {
   // Exact target stick happens in snapLenValue on release — not here as a display cheat.
   return lenToNewton(draft.lens[id] || 0, modelHasDecN(model));
 }
-function snapLenValue(len, model, forceId) {
-  const tenths = modelHasDecN(model);
-  let n = lenToNewton(len, tenths);
-  const targets = [];
-  (model.forces || []).forEach((f) => {
-    if (f.mag != null) targets.push(f.mag);
-  });
-  // Stick to the exact answer (including PDF decimals like 29.4) when close.
-  if (forceId) {
-    const spec = (model.forces || []).find((f) => f.id === forceId);
-    if (spec && spec.mag != null && Math.abs(n - spec.mag) <= 2) n = spec.mag;
-  } else {
-    let best = null;
-    targets.forEach((t) => {
-      const d = Math.abs(n - t);
-      if (d <= 2 && (best == null || d < Math.abs(n - best))) best = t;
-    });
-    if (best != null) n = best;
-  }
-  return newtonToLen(n);
+function snapLenValue(len, model) {
+  // Quantize only — never auto-fill the correct target length.
+  return newtonToLen(lenToNewton(len, modelHasDecN(model)));
 }
 function drawFbdAxes(guide, C, model) {
   const axisStroke = { stroke: "#1d4ed8", "stroke-width": 1.5, "stroke-dasharray": "4 4", opacity: 0.55 };
@@ -1181,8 +1164,13 @@ function svgNode(tag, attrs, text) {
   return node;
 }
 
+function arrowNeedsAim(draft, id) {
+  return !!(draft.needsAim && draft.needsAim.has(id));
+}
+
 function arrowIsCorrect(model, draft, id) {
   if (!draft.forces.has(id)) return false;
+  if (arrowNeedsAim(draft, id)) return false;
   const spec = model.forces.find((f) => f.id === id);
   if (!spec) return false;
   const want = spec.angle != null ? spec.angle : angleOfDir(spec.dir);
@@ -1209,6 +1197,10 @@ function gradeFbd(model, draft) {
   });
   model.forces.forEach((force) => {
     if (!draft.forces.has(force.id)) return;
+    if (arrowNeedsAim(draft, force.id)) {
+      messages.push("Drag " + FORCE[force.id].label + " to aim and size it.");
+      return;
+    }
     const want = force.angle != null ? force.angle : angleOfDir(force.dir);
     if (angDiff(draftAngle(draft, force.id), want) <= 18) return;
     off.add(force.id);
@@ -1291,6 +1283,7 @@ function fbdFraction(model, draft) {
   const exact = ids.every((id) => draft.forces.has(id)) && draft.forces.size === ids.length;
   if (exact) score += 0.3;
   if (exact && model.forces.every((force) => {
+    if (arrowNeedsAim(draft, force.id)) return false;
     const want = force.angle != null ? force.angle : angleOfDir(force.dir);
     return angDiff(draftAngle(draft, force.id), want) <= 18;
   })) score += 0.3;
@@ -1584,7 +1577,7 @@ function setFbdDragging(on) {
 
 function mountFbd(host, model, onProgress, opts) {
   opts = opts || {};
-  const draft = { object: null, forces: new Set(), dirs: {}, lens: {}, angles: {} };
+  const draft = { object: null, forces: new Set(), dirs: {}, lens: {}, angles: {}, needsAim: new Set() };
   const objectName = model.object.toLowerCase();
   let solved = false;
   let drag = null;
@@ -1701,7 +1694,7 @@ function mountFbd(host, model, onProgress, opts) {
     // Live drag: show real 0.1 N steps. Stick-to-target only when sticky (drop / release).
     const len = sticky === false
       ? newtonToLen(lenToNewton(rawLen, modelHasDecN(model)))
-      : snapLenValue(rawLen, model, forceId);
+      : snapLenValue(rawLen, model);
     return { dir: dirFromAngle(angle), angle: angle, len: len, near: Math.hypot(dx, dy) };
   }
 
@@ -1795,6 +1788,23 @@ function mountFbd(host, model, onProgress, opts) {
     paint();
   }
 
+  function parkForce(id) {
+    // Always start at 0 N, angle 0 — never pre-fill the correct answer.
+    draft.angles[id] = 0;
+    draft.dirs[id] = "right";
+    draft.lens[id] = MAG_BASE;
+    draft.needsAim.add(id);
+    flagged.delete(id);
+    heardOk.delete(id);
+    note = "Drag " + FORCE[id].label + " to aim and size it.";
+  }
+
+  function confirmAim(id) {
+    if (!draft.needsAim.has(id)) return false;
+    draft.needsAim.delete(id);
+    return true;
+  }
+
   function addForce(id, aim, chipEl, origin) {
     if (solved) return;
     if (!isolated()) {
@@ -1806,20 +1816,19 @@ function mountFbd(host, model, onProgress, opts) {
       return;
     }
     draft.forces.add(id);
-    const wantAngle = expectedAngle(id, model);
-    const fallbackAngle = wantAngle != null ? wantAngle : angleOfDir(FORCE[id].dir);
-    const spec = model.forces.find((f) => f.id === id);
-    draft.angles[id] = aim ? aim.angle : fallbackAngle;
-    draft.dirs[id] = aim ? aim.dir : dirFromAngle(fallbackAngle);
-    draft.lens[id] = aim ? aim.len : (spec && spec.mag != null ? newtonToLen(spec.mag) : FBD_LEN.start);
     activeForce = id;
     fresh = id;
-    judgeArrow(id);
+    // Tap or drop only places the force. Aiming/sizing always happens on-canvas.
+    parkForce(id);
     edited();
   }
 
   function judgeArrow(id) {
     if (solved || !draft.forces.has(id)) return;
+    if (arrowNeedsAim(draft, id)) {
+      note = "Drag " + FORCE[id].label + " to aim and size it.";
+      return;
+    }
     const wasOff = flagged.has(id);
     const want = expectedAngle(id, model);
     if (want != null && angDiff(draft.angles[id], want) > 18) {
@@ -1868,6 +1877,7 @@ function mountFbd(host, model, onProgress, opts) {
   function removeForce(id) {
     if (solved) return;
     draft.forces.delete(id);
+    draft.needsAim.delete(id);
     delete draft.dirs[id];
     delete draft.lens[id];
     delete draft.angles[id];
@@ -1921,14 +1931,8 @@ function mountFbd(host, model, onProgress, opts) {
         if (opts.rejectExtra && !model.forces.some((f) => f.id === id)) rejectForce(id, chip, origin);
         return;
       }
-      const aim = aimFrom(toSvg(event), id);
-      if (aim.near < 30) {
-        aim.angle = 0;
-        aim.dir = "right";
-        aim.len = FBD_LEN.start;
-      }
-      touched = touched || aim.near >= 30;
-      addForce(id, aim, chip, origin);
+      addForce(id, null, chip, origin);
+      touched = true;
     }
     chip.addEventListener("pointerup", (event) => finish(event, false));
     chip.addEventListener("pointercancel", (event) => finish(event, true));
@@ -1941,6 +1945,7 @@ function mountFbd(host, model, onProgress, opts) {
     const minDelta = modelHasDecN(model) ? 0.04 : 0.5;
     if (aim.angle === draft.angles[drag] && Math.abs(aim.len - draft.lens[drag]) < minDelta) return;
     dragMoved = true;
+    confirmAim(drag);
     draft.dirs[drag] = aim.dir;
     draft.angles[drag] = aim.angle;
     draft.lens[drag] = aim.len;
@@ -1952,8 +1957,16 @@ function mountFbd(host, model, onProgress, opts) {
     drag = null;
     svg.classList.remove("is-dragging");
     setFbdDragging(false);
-    if (!dragMoved) return;
-    draft.lens[id] = snapLenValue(draft.lens[id], model, id);
+    if (!dragMoved) {
+      // Tap on a parked arrow: keep the aim hint instead of removing by double-tap alone.
+      if (arrowNeedsAim(draft, id)) {
+        note = "Drag " + FORCE[id].label + " to aim and size it.";
+        paint();
+      }
+      return;
+    }
+    confirmAim(id);
+    draft.lens[id] = snapLenValue(draft.lens[id], model);
     lastTap = { id: null, at: 0 };
     touched = true;
     judgeArrow(id);
@@ -2012,6 +2025,7 @@ function mountFbd(host, model, onProgress, opts) {
         return;
       } else return;
       event.preventDefault();
+      confirmAim(id);
       touched = true;
       refocus = id;
       judgeArrow(id);
@@ -2081,13 +2095,22 @@ function mountFbd(host, model, onProgress, opts) {
     parts.text.setAttribute("text-anchor", geom.anchor || "middle");
     parts.text.setAttribute("fill", color);
     writeForceArrowLabel(parts.text, id, model, draft);
-    parts.wrap.setAttribute("aria-label", FORCE[id].label + ", " + geom.label + ". Drag to aim and resize. Arrow keys aim, plus and minus resize, Delete removes.");
+    const aiming = arrowNeedsAim(draft, id);
+    parts.wrap.setAttribute("aria-label", FORCE[id].label + ", " + (aiming ? "needs aiming. " : "") + geom.label + ". Drag to aim and resize. Arrow keys aim, plus and minus resize, Delete removes.");
+    if (parts.handle) {
+      parts.handle.setAttribute("cx", ex);
+      parts.handle.setAttribute("cy", ey);
+      parts.handle.setAttribute("fill", color);
+      parts.handle.setAttribute("stroke", color);
+      parts.handle.setAttribute("visibility", aiming || (!solved && activeForce === id) ? "visible" : "hidden");
+    }
     if (live) return;
-    const wrong = flagged.has(id);
+    const wrong = flagged.has(id) && !aiming;
     const cls = "fbd-arrow"
+      + (aiming ? " is-aiming" : "")
       + (wrong ? " is-off" : "")
       + (shakeOnce.has(id) ? " is-shake" : "")
-      + (!wrong && geom.ok ? " is-ok" : "")
+      + (!wrong && !aiming && geom.ok ? " is-ok" : "")
       + (fresh === id ? " is-new" : "");
     if (parts.g.getAttribute("class") !== cls) parts.g.setAttribute("class", cls);
     parts.g.style.color = color;
@@ -2108,11 +2131,20 @@ function mountFbd(host, model, onProgress, opts) {
     const hit = svgNode("line", { class: "fbd-arrow__hit", x1: geom.x1, y1: geom.y1, x2: geom.ex, y2: geom.ey, stroke: "transparent", "stroke-width": 28, "stroke-linecap": "round" });
     const shaft = svgNode("line", { class: "fbd-arrow__shaft", x1: geom.x1, y1: geom.y1, x2: geom.ex, y2: geom.ey, stroke: geom.color, "stroke-width": 6, "stroke-linecap": "round" });
     const head = svgNode("polygon", { class: "fbd-arrow__head", fill: geom.color });
-    [hit, shaft, head, wrap].forEach((part) => wireArrowPointerDrag(part, id));
+    const handle = svgNode("circle", {
+      class: "fbd-handle",
+      cx: geom.ex,
+      cy: geom.ey,
+      r: 15,
+      fill: geom.color,
+      stroke: geom.color,
+      "aria-hidden": "true"
+    });
+    [hit, shaft, head, handle, wrap].forEach((part) => wireArrowPointerDrag(part, id));
     wireArrowKeyboard(wrap, id);
-    g.append(hit, shaft, head, wrap);
+    g.append(hit, shaft, head, handle, wrap);
     arrowLayer.append(g);
-    const parts = { g: g, hit: hit, shaft: shaft, head: head, wrap: wrap, hitRect: hitRect, text: text };
+    const parts = { g: g, hit: hit, shaft: shaft, head: head, handle: handle, wrap: wrap, hitRect: hitRect, text: text };
     arrowParts[id] = parts;
     layoutArrow(id, parts, geom, false);
     return parts;
@@ -2150,10 +2182,11 @@ function mountFbd(host, model, onProgress, opts) {
 
   function paintSteps() {
     const matched = forcesSetMatch();
+    const aimed = matched && draft.needsAim.size === 0;
     const complete = diagramComplete();
     const stepCount = stepNames.length;
     const done = skipSize
-      ? [isolated(), matched, solved]
+      ? [isolated(), aimed, solved]
       : [isolated(), matched, complete, solved];
     const current = done.indexOf(false);
     const onIndex = current < 0 ? stepCount - 1 : current;
@@ -2179,12 +2212,15 @@ function mountFbd(host, model, onProgress, opts) {
         : "Diagram correct. Every force on the " + objectName + " is drawn, aimed, and sized.";
     } else if (complete) {
       tip.textContent = "Every force looks correct. Tap Check diagram to finish.";
+    } else if (draft.needsAim.size) {
+      const aimId = (activeForce && draft.needsAim.has(activeForce)) ? activeForce : [...draft.needsAim][0];
+      tip.textContent = "Drag " + FORCE[aimId].label + " to aim and size it.";
     } else if (note) {
       tip.textContent = note;
     } else if (!isolated()) {
       tip.textContent = "Tap the " + objectName + " in the picture to isolate it.";
     } else if (!matched) {
-      tip.textContent = "Drag each force that acts on the " + objectName + " from the tray onto the diagram.";
+      tip.textContent = "Tap a force to place it, then drag the arrow to aim and size it.";
     } else if (skipSize) {
       tip.textContent = "Forces are on the diagram. Tap Check diagram when ready.";
     } else {
@@ -2281,6 +2317,7 @@ function mountFbd(host, model, onProgress, opts) {
   clear.addEventListener("click", () => {
     if (solved) return;
     draft.forces.clear();
+    draft.needsAim.clear();
     draft.dirs = {};
     draft.lens = {};
     draft.angles = {};
@@ -3616,21 +3653,21 @@ function refreshProgressUI() {
   if (pageController) pageController.refresh();
 }
 
+function lessonTopics() {
+  // Lesson cards for the headline count: tutorial, 3 laws, challenge (not apps).
+  return TOPICS.filter((topic) => topic.id !== "apps");
+}
+
+function lessonDone(topic) {
+  return topicStatus(topic) === "Done";
+}
+
 function progressDone() {
-  let n = tutorialDone() ? 1 : 0;
-  eachLawProblem((law, diff, i) => {
-    if (isProblemSolved(problemKey(law, diff, i))) n += 1;
-  });
-  CHALLENGE_POOL.forEach((item) => {
-    if (store.flag("ch." + item.key)) n += 1;
-  });
-  return n;
+  return lessonTopics().filter(lessonDone).length;
 }
 
 function progressTotal() {
-  let n = 1;
-  eachLawProblem(() => { n += 1; });
-  return n + CHALLENGE_POOL.length;
+  return lessonTopics().length;
 }
 
 function viewHome() {
@@ -3718,7 +3755,6 @@ function viewProgress() {
       el("div", { class: "score__copy" },
         el("p", { class: "kicker" }, "Your progress"),
         el("h1", {}, done ? done + " of " + total + " lessons complete" : "Ready to begin"),
-        el("p", { class: "lede" }, "Tutorial, three laws with easy through difficult levels, then the mixed challenge."),
         el("a", { class: "btn btn--hero", href: continueHash() }, courseComplete() ? "Newton’s orchard" : "Continue", el("span", { "aria-hidden": "true" }, "→"))
       )
     ),

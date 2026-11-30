@@ -963,18 +963,47 @@ body.is-fbd-dragging {
 }
 .fbd-arrow.is-new .fbd-arrow__shaft { stroke-dasharray: 160; stroke-dashoffset: 160; animation: draw 0.45s ease-out forwards; }
 .fbd-handle {
-  fill-opacity: 0.16;
+  fill-opacity: 0.18;
   stroke-width: 2;
   cursor: grab;
   outline: none;
   transition: fill-opacity 0.15s, stroke-width 0.15s;
 }
 .fbd-handle:hover, .fbd-handle:focus-visible { fill-opacity: 0.34; stroke-width: 3.5; }
+.fbd-arrow.is-aiming .fbd-arrow__shaft {
+  stroke-width: 7;
+  stroke-dasharray: 7 5;
+  animation: aim-dash 1.15s linear infinite;
+}
+.fbd-arrow.is-aiming .fbd-arrow__head,
+.fbd-arrow.is-aiming .fbd-handle {
+  animation: aim-pulse 1.45s ease-in-out infinite;
+}
+.fbd-arrow.is-aiming .fbd-handle {
+  visibility: visible !important;
+  fill-opacity: 0.36;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.fbd-arrow.is-aiming .fbd-arrow__label {
+  opacity: 0.95;
+  filter: drop-shadow(0 0 4px rgba(255, 253, 248, 0.9));
+}
 .fbd-arrow.is-off .fbd-handle {
   stroke: var(--bad);
   stroke-width: 3;
   stroke-dasharray: 5 4;
   animation: ants 0.9s linear infinite;
+}
+@keyframes aim-dash { to { stroke-dashoffset: -24; } }
+@keyframes aim-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fbd-arrow.is-aiming .fbd-arrow__shaft,
+  .fbd-arrow.is-aiming .fbd-arrow__head,
+  .fbd-arrow.is-aiming .fbd-handle { animation: none; opacity: 1; }
 }
 .fbd-dot { fill: var(--ink); stroke: #fffdf8; stroke-width: 2; }
 .fbd-svg.is-solved .fbd-handle { display: none; }
